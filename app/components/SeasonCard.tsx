@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useLocale, useTranslations } from 'next-intl'
 import { useCurrency, CurrencyCode } from '@/lib/currency/CurrencyContext'
 
 type SeasonCardProps = {
@@ -12,12 +13,24 @@ type SeasonCardProps = {
   ville?: string | null
 }
 
+const SAISON_KEYS: Record<string, string> = {
+  'Printemps': 'saison_printemps',
+  'Été': 'saison_ete',
+  'Automne': 'saison_automne',
+  'Hiver': 'saison_hiver',
+}
+
 export default function SeasonCard({ titre, saison, prix, devise, imageRecto, ville }: SeasonCardProps) {
   const { format } = useCurrency()
+  const locale = useLocale()
+  const t = useTranslations('catalogue')
+
+  const saisonKey = SAISON_KEYS[saison]
+  const saisonLabel = saisonKey ? t(saisonKey) : saison
 
   return (
     <Link
-      href="/catalogue"
+      href={`/${locale}/catalogue`}
       className="bg-white/5 rounded-xl p-3 border border-white/10 hover:border-amber-500/40 transition-all group cursor-pointer block"
     >
       <div
@@ -25,7 +38,7 @@ export default function SeasonCard({ titre, saison, prix, devise, imageRecto, vi
         style={{ backgroundImage: `url('${imageRecto}')` }}
       />
       <span className="text-[9px] uppercase tracking-widest text-amber-400 font-bold">
-        {saison}
+        {saisonLabel}
       </span>
       <h4 className="text-xs font-bold text-white">{titre}</h4>
       <p className="text-[11px] text-gray-400 mt-1">

@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Cinzel, Montserrat } from "next/font/google";
 import "./globals.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import { CurrencyProvider } from "@/lib/currency/CurrencyContext";
 
 const cinzel = Cinzel({
@@ -30,13 +28,7 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body className={`${cinzel.variable} ${montserrat.variable} antialiased min-h-screen flex flex-col`}>
-    <CurrencyProvider>
-    <Header />
-    <main className="flex-grow">
-      {children}
-    </main>
-    <Footer />
-  </CurrencyProvider>
+        <CurrencyProvider>{children}</CurrencyProvider>
       </body>
     </html>
   );

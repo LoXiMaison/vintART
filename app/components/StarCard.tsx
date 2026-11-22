@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Clock, ShoppingBag } from 'lucide-react'
 import Countdown from './Countdown'
 import { useCurrency, CurrencyCode } from '@/lib/currency/CurrencyContext'
@@ -19,7 +20,6 @@ type StarCardProps = {
   devise?: string | null
 }
 
-
 export default function StarCard({
   titre,
   prix,
@@ -33,8 +33,10 @@ export default function StarCard({
   versoDescription,
   devise,
 }: StarCardProps) {
-  const [expired, setExpired] = useState(false)
+  const t = useTranslations('star_card')
   const { format } = useCurrency()
+  const [expired, setExpired] = useState(false)
+
   if (expired) {
     return (
       <div className="relative rounded-2xl bg-black/40 p-5 border border-dashed border-white/15 flex flex-col justify-center items-center min-h-[520px] text-center space-y-4">
@@ -43,17 +45,17 @@ export default function StarCard({
         </div>
         <div>
           <span className="text-[10px] uppercase tracking-widest text-amber-500">
-            Carte Vacante
+            {t('vacante_label')}
           </span>
           <h3 className="font-cinzel text-xl text-gray-400 font-bold mt-1">
-            Nouvelle Édition en Préparation
+            {t('vacante_titre')}
           </h3>
           <p className="text-xs text-gray-500 max-w-xs mt-2">
-            Le carnet précédent a expiré. L&apos;atelier prépare la nouvelle pièce de collection.
+            {t('vacante_desc')}
           </p>
         </div>
         <span className="px-4 py-2 rounded-full text-[10px] uppercase tracking-wider bg-white/5 text-gray-400 border border-white/10">
-          Bientôt Révélé
+          {t('vacante_badge')}
         </span>
       </div>
     )
@@ -67,7 +69,7 @@ export default function StarCard({
             N° {numero} / {stock}
           </span>
           <span className="text-xs font-mono text-gray-400 flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5 text-amber-400" /> Rareté
+            <Clock className="w-3.5 h-3.5 text-amber-400" /> {t('rarete')}
           </span>
         </div>
 
@@ -79,7 +81,7 @@ export default function StarCard({
             >
               <div className="w-full bg-black/60 backdrop-blur-md p-2 rounded-lg border border-white/10 text-left">
                 <p className="text-[10px] text-amber-400 uppercase font-bold">
-                  {rectoLabel || 'Recto • Couverture'}
+                  {rectoLabel || t('recto_label')}
                 </p>
                 <p className="text-xs text-white font-cinzel font-bold">{titre}</p>
               </div>
@@ -92,24 +94,24 @@ export default function StarCard({
             >
               <div className="w-full bg-black/60 backdrop-blur-md p-2 rounded-lg border border-white/10 text-left">
                 <p className="text-[10px] text-amber-400 uppercase font-bold">
-                  {versoLabel || 'Verso • Pages intérieures'}
+                  {versoLabel || t('verso_label')}
                 </p>
                 <p className="text-xs text-white">
-                  {versoDescription || 'Cartographie & Prompts'}
+                  {versoDescription || t('verso_desc_default')}
                 </p>
               </div>
             </div>
           </div>
         </div>
         <p className="text-[10px] text-center text-gray-400 mb-4 italic">
-          Survolez pour voir le recto / verso
+          {t('survolez')}
         </p>
       </div>
 
       <div className="space-y-4">
         <Countdown expiresAt={expiresAt} onExpire={() => setExpired(true)} />
         <button className="w-full py-3 rounded-xl font-semibold text-xs tracking-wider uppercase bg-gold-btn text-black shadow-lg hover:brightness-110 transition-all flex items-center justify-center gap-2">
-          <ShoppingBag className="w-4 h-4" /> Acquérir — {format(prix, (devise as CurrencyCode) || 'EUR')}
+          <ShoppingBag className="w-4 h-4" /> {t('acquerir')} — {format(prix, (devise as CurrencyCode) || 'EUR')}
         </button>
       </div>
     </div>

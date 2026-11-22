@@ -2,11 +2,14 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { ShieldCheck } from 'lucide-react'
 
 export default function LoginPage() {
+  const t = useTranslations('login')
   const router = useRouter()
+  const locale = useLocale()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -26,25 +29,25 @@ export default function LoginPage() {
       return
     }
 
-    router.push('/admin')
+    router.push(`/${locale}/admin`)
     router.refresh()
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0b0c10] px-6">
+    <div className="min-h-screen flex items-center justify-center bg-[#0b0c10] px-6 py-24">
       <div className="w-full max-w-md bg-gradient-to-b from-gray-900 to-black p-8 rounded-2xl border border-amber-500/30 gold-glow">
         <div className="text-center mb-8">
           <div className="w-16 h-16 mx-auto rounded-full bg-red-950/30 border border-red-500/40 flex items-center justify-center mb-4">
             <ShieldCheck className="w-8 h-8 text-red-400" />
           </div>
-          <h1 className="font-cinzel text-2xl font-bold text-white">Accès Admin</h1>
-          <p className="text-xs text-gray-400 mt-2">Espace réservé à l&apos;équipe Vint&apos;ART</p>
+          <h1 className="font-cinzel text-2xl font-bold text-white">{t('title')}</h1>
+          <p className="text-xs text-gray-400 mt-2">{t('subtitle')}</p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
             <label className="block text-xs font-bold text-amber-300 uppercase tracking-wider mb-2">
-              Email
+              {t('email')}
             </label>
             <input
               type="email"
@@ -58,7 +61,7 @@ export default function LoginPage() {
 
           <div>
             <label className="block text-xs font-bold text-amber-300 uppercase tracking-wider mb-2">
-              Mot de passe
+              {t('password')}
             </label>
             <input
               type="password"
@@ -81,7 +84,7 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full py-3 rounded-xl font-semibold text-xs tracking-wider uppercase bg-gold-btn text-black shadow-lg hover:brightness-110 transition-all disabled:opacity-50"
           >
-            {loading ? 'Connexion...' : 'Se connecter'}
+            {loading ? t('connexion') : t('se_connecter')}
           </button>
         </form>
       </div>

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { useLocale, useTranslations } from 'next-intl'
 import LivraisonSelector, { LivraisonMode } from '@/components/LivraisonSelector'
 import { useCurrency, CurrencyCode } from '@/lib/currency/CurrencyContext'
 import {
@@ -25,7 +26,12 @@ type Carnet = {
 }
 
 export default function CommandeForm({ carnet }: { carnet: Carnet }) {
+  const t = useTranslations('commande')
+  const tLiv = useTranslations('livraison')
+  const tPay = useTranslations('paiement')
   const { format } = useCurrency()
+  const locale = useLocale()
+
   const [nom, setNom] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -34,8 +40,8 @@ export default function CommandeForm({ carnet }: { carnet: Carnet }) {
   const [success, setSuccess] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [livraison, setLivraison] = useState<LivraisonMode>('domicile')
-const [numeroVol, setNumeroVol] = useState('')
-const [dateAtterrissage, setDateAtterrissage] = useState('')
+  const [numeroVol, setNumeroVol] = useState('')
+  const [dateAtterrissage, setDateAtterrissage] = useState('')
 
   function generateTrackingNumber() {
     const n = Math.floor(10000 + Math.random() * 90000)
@@ -48,10 +54,10 @@ const [dateAtterrissage, setDateAtterrissage] = useState('')
     setError(null)
 
     if (livraison === 'aeroport' && (!numeroVol || !dateAtterrissage)) {
-  setError('Numéro de vol et date d\'arrivée obligatoires pour un retrait à l\'aéroport.')
-  setLoading(false)
-  return
-}
+      setError(tLiv('vol_label').replace(' *', '') + ' / ' + tLiv('date_label').replace(' *', ''))
+      setLoading(false)
+      return
+    }
 
     const supabase = createClient()
     const numeroSuivi = generateTrackingNumber()
@@ -69,7 +75,6 @@ const [dateAtterrissage, setDateAtterrissage] = useState('')
       livraison,
       numero_vol: livraison === 'aeroport' ? numeroVol : null,
       date_atterrissage: livraison === 'aeroport' ? dateAtterrissage : null,
-     
     })
 
     if (error) {
@@ -90,20 +95,16 @@ const [dateAtterrissage, setDateAtterrissage] = useState('')
             <CheckCircle2 className="w-8 h-8 text-emerald-400" />
           </div>
           <h2 className="font-cinzel text-2xl font-bold text-white">
-            Commande Confirmée
+            {t('success_title')}
           </h2>
-          <p className="text-sm text-gray-400">
-            Merci pour votre confiance. Votre carnet entre en atelier dès maintenant.
-          </p>
+          <p className="text-sm text-gray-400">{t('success_desc')}</p>
           <div className="bg-black/60 p-4 rounded-xl border border-amber-500/30">
             <p className="text-[10px] uppercase tracking-widest text-gray-400 mb-1">
-              Votre numéro de suivi
+              {t('success_numero')}
             </p>
             <p className="font-mono text-2xl font-bold text-amber-300">{success}</p>
           </div>
-          <p className="text-xs text-gray-500">
-            Conservez ce numéro précieusement : il ouvre votre <strong className="text-amber-400">Cabine Privée</strong>, où vous pourrez suivre la confection et échanger avec l&apos;atelier.
-          </p>
+          <p className="text-xs text-gray-500">{t('success_note')}</p>
         </div>
       </div>
     )
@@ -113,7 +114,7 @@ const [dateAtterrissage, setDateAtterrissage] = useState('')
     <div className="max-w-5xl mx-auto p-6 sm:p-8 py-12 space-y-8">
       <div className="text-center space-y-2">
         <span className="text-xs uppercase tracking-[0.3em] text-amber-400 font-bold">
-          Finaliser votre commande
+          {t('badge')}
         </span>
         <h1 className="font-cinzel text-3xl sm:text-4xl font-bold text-white">
           {carnet.titre}
@@ -124,13 +125,12 @@ const [dateAtterrissage, setDateAtterrissage] = useState('')
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* GAUCHE — FORMULAIRE */}
         <form
           onSubmit={handleSubmit}
           className="bg-gradient-to-b from-gray-900 to-black p-6 rounded-2xl border border-white/10 space-y-4"
         >
           <h2 className="text-xs font-bold text-amber-300 uppercase tracking-wider">
-            Vos Coordonnées
+            {t('coordonnees_title')}
           </h2>
 
           <input
@@ -138,7 +138,7 @@ const [dateAtterrissage, setDateAtterrissage] = useState('')
             value={nom}
             onChange={(e) => setNom(e.target.value)}
             required
-            placeholder="Nom complet"
+            placeholder={t('nom')}
             className="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
           />
           <input
@@ -146,7 +146,7 @@ const [dateAtterrissage, setDateAtterrissage] = useState('')
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            placeholder="Email"
+            placeholder={t('email')}
             className="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
           />
           <input
@@ -154,26 +154,25 @@ const [dateAtterrissage, setDateAtterrissage] = useState('')
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             required
-            placeholder="Téléphone (ex: +216 20 123 456)"
+            placeholder={t('telephone')}
             className="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
           />
           <input
             type="text"
             value={adresse}
             onChange={(e) => setAdresse(e.target.value)}
-            placeholder="Adresse (si livraison Grand Tunis)"
+            placeholder={t('adresse')}
             className="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
           />
 
-<LivraisonSelector
-  mode={livraison}
-  onChange={setLivraison}
-  numeroVol={numeroVol}
-  onNumeroVolChange={setNumeroVol}
-  dateAtterrissage={dateAtterrissage}
-  onDateAtterrissageChange={setDateAtterrissage}
-/>
-
+          <LivraisonSelector
+            mode={livraison}
+            onChange={setLivraison}
+            numeroVol={numeroVol}
+            onNumeroVolChange={setNumeroVol}
+            dateAtterrissage={dateAtterrissage}
+            onDateAtterrissageChange={setDateAtterrissage}
+          />
 
           {error && (
             <p className="text-xs text-red-400 bg-red-950/30 border border-red-500/30 rounded-lg p-2">
@@ -188,14 +187,12 @@ const [dateAtterrissage, setDateAtterrissage] = useState('')
           >
             <ShoppingBag className="w-4 h-4" />
             {loading
-              ? 'Confirmation...'
-              : `Confirmer — ${format(carnet.prix, (carnet.devise as CurrencyCode) || 'EUR')}`}
+              ? '...'
+              : `${t('confirmer')} — ${format(carnet.prix, (carnet.devise as CurrencyCode) || 'EUR')}`}
           </button>
         </form>
 
-        {/* DROITE — RÉCAP + LIVRAISON + PAIEMENT */}
         <div className="space-y-4">
-          {/* RÉCAP CARNET */}
           <div className="bg-gradient-to-b from-gray-900 to-black p-4 rounded-2xl border border-white/10 flex items-center gap-4">
             <div
               className="w-20 h-20 rounded-xl bg-cover bg-center border border-white/10 shrink-0"
@@ -211,73 +208,57 @@ const [dateAtterrissage, setDateAtterrissage] = useState('')
             </div>
           </div>
 
-          {/* LIVRAISON — MESSAGE CHALEUREUX */}
           <div className="bg-gradient-to-br from-amber-950/30 to-black p-5 rounded-2xl border border-amber-500/30 space-y-3">
             <div className="flex items-center gap-2 text-amber-300">
               <Sparkles className="w-4 h-4" />
               <h3 className="text-xs font-bold uppercase tracking-wider">
-                Livraison offerte, avec le cœur
+                {tPay('livraison_titre')}
               </h3>
             </div>
             <div className="space-y-2.5 text-[11px] text-gray-300 leading-relaxed">
               <div className="flex items-start gap-2">
                 <Truck className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
                 <p>
-                  <strong className="text-white">Grand Tunis</strong> — Livraison
-                  gratuite, à votre porte, dans un écrin soigné. Parce que chaque
-                  carnet mérite son arrivée.
+                  <strong className="text-white">{tPay('livraison_domicile_titre')}</strong> — {tPay('livraison_domicile_desc')}
                 </p>
               </div>
               <div className="flex items-start gap-2">
                 <Plane className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
                 <p>
-                  <strong className="text-white">Aéroport Tunis-Carthage</strong> —
-                  Pour nos voyageurs, votre carnet vous attend à l&apos;arrivée, prêt
-                  à accompagner vos premiers pas en Tunisie.
+                  <strong className="text-white">{tPay('livraison_aeroport_titre')}</strong> — {tPay('livraison_aeroport_desc')}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* PAIEMENT — COD ACTIF + VIREMENT BIENTÔT */}
           <div className="bg-black/60 p-5 rounded-2xl border border-white/10 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400">
-              Paiement
+              {tPay('titre')}
             </h3>
 
-            {/* COD actif */}
             <div className="flex items-start gap-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/40">
               <Banknote className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
               <div className="flex-grow">
                 <div className="flex items-center gap-2">
-                  <p className="text-xs font-bold text-white">
-                    Paiement à la livraison
-                  </p>
+                  <p className="text-xs font-bold text-white">{tPay('cod')}</p>
                   <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold uppercase">
-                    Disponible
+                    {tPay('disponible')}
                   </span>
                 </div>
-                <p className="text-[10px] text-gray-400 mt-0.5">
-                  Réglez en toute simplicité, à la réception de votre carnet.
-                </p>
+                <p className="text-[10px] text-gray-400 mt-0.5">{tPay('cod_desc')}</p>
               </div>
             </div>
 
-            {/* Virement bientôt */}
             <div className="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/10 opacity-70">
               <Building2 className="w-5 h-5 text-gray-500 shrink-0 mt-0.5" />
               <div className="flex-grow">
                 <div className="flex items-center gap-2">
-                  <p className="text-xs font-bold text-gray-300">
-                    Virement bancaire
-                  </p>
+                  <p className="text-xs font-bold text-gray-300">{tPay('virement')}</p>
                   <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold uppercase">
-                    Bientôt
+                    {tPay('bientot')}
                   </span>
                 </div>
-                <p className="text-[10px] text-gray-500 mt-0.5 italic">
-                  Nous préparons cette option pour vous, avec soin.
-                </p>
+                <p className="text-[10px] text-gray-500 mt-0.5 italic">{tPay('virement_desc')}</p>
               </div>
             </div>
           </div>

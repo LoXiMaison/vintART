@@ -2,10 +2,12 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { useTranslations } from 'next-intl'
 import { KeyRound, LogIn } from 'lucide-react'
 import CompteDashboard from './CompteDashboard'
 
 export default function ComptePage() {
+  const t = useTranslations('compte')
   const [numeroSuivi, setNumeroSuivi] = useState('')
   const [phone, setPhone] = useState('')
   const [order, setOrder] = useState<any | null>(null)
@@ -26,7 +28,7 @@ export default function ComptePage() {
       .single()
 
     if (error || !data) {
-      setError('Numéro de suivi ou téléphone invalide.')
+      setError(t('erreur'))
       setLoading(false)
       return
     }
@@ -47,37 +49,35 @@ export default function ComptePage() {
             <KeyRound className="w-8 h-8 text-amber-400" />
           </div>
           <h1 className="font-cinzel text-2xl font-bold text-white">
-            Ma Cabine Privée
+            {t('title')}
           </h1>
-          <p className="text-xs text-gray-400">
-            Entrez votre numéro de suivi et votre téléphone pour accéder à votre espace.
-          </p>
+          <p className="text-xs text-gray-400">{t('subtitle')}</p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
             <label className="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5">
-              Numéro de suivi
+              {t('numero_label')}
             </label>
             <input
               type="text"
               value={numeroSuivi}
               onChange={(e) => setNumeroSuivi(e.target.value)}
               required
-              placeholder="#CMD-12345 ou #VIP-67890"
+              placeholder={t('numero_placeholder')}
               className="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-amber-400"
             />
           </div>
           <div>
             <label className="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5">
-              Téléphone
+              {t('telephone_label')}
             </label>
             <input
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
-              placeholder="+216 20 123 456"
+              placeholder={t('telephone_placeholder')}
               className="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
             />
           </div>
@@ -94,12 +94,12 @@ export default function ComptePage() {
             className="w-full py-3 rounded-xl font-semibold text-xs tracking-wider uppercase bg-gold-btn text-black shadow-lg hover:brightness-110 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
           >
             <LogIn className="w-4 h-4" />
-            {loading ? 'Vérification...' : 'Accéder à ma Cabine'}
+            {loading ? t('verification') : t('acceder')}
           </button>
         </form>
 
         <p className="text-[10px] text-gray-500 text-center italic">
-          Le numéro de suivi vous a été communiqué lors de votre commande.
+          {t('note')}
         </p>
       </div>
     </div>

@@ -391,9 +391,8 @@ devise: carnet.devise,
           </div>
 
           {/* APERÇU LIVE À DROITE */}
-       <LivePreview
+<LivePreview
   titre={editingCarnet.titre}
-  
   imageRecto={editingCarnet.image_recto || null}
   imageVerso={editingCarnet.image_verso || null}
   isStar={editingCarnet.is_star}
@@ -405,6 +404,8 @@ devise: carnet.devise,
   versoDescription={editingCarnet.verso_description}
   prix={editingCarnet.prix}
   devise={(editingCarnet.devise as CurrencyCode) || 'EUR'}
+  saison={editingCarnet.saison}
+  ville={editingCarnet.ville}
 />
         </div>
       )}

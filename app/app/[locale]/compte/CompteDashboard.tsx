@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { useLocale, useTranslations } from 'next-intl'
 import { useCurrency, CurrencyCode } from '@/lib/currency/CurrencyContext'
 import {
   Package,
@@ -25,7 +26,7 @@ type Order = {
   numero_vol: string | null
   date_atterrissage: string | null
   created_at: string
-  livraison: string | null  
+  livraison: string | null
 }
 
 type Message = {
@@ -36,7 +37,6 @@ type Message = {
   created_at: string
 }
 
-
 export default function CompteDashboard({
   order,
   onLogout,
@@ -44,27 +44,27 @@ export default function CompteDashboard({
   order: Order
   onLogout: () => void
 }) {
+  const t = useTranslations('compte')
   const { format } = useCurrency()
+  const locale = useLocale()
   const [messages, setMessages] = useState<Message[]>([])
   const [newMessage, setNewMessage] = useState('')
   const [sending, setSending] = useState(false)
   const chatRef = useRef<HTMLDivElement>(null)
 
-  // Déterminer l'étape actuelle (0, 1, ou 2)
   const currentStep =
     order.statut === 'Prêt Aéroport' ? 2 : order.statut === 'En confection' ? 1 : 0
 
   const isAeroport = order.livraison === 'aeroport'
   const STEPS = [
-    { label: 'Reçue', icon: Package },
-    { label: 'Reliure / Embossage', icon: Scissors },
+    { label: t('step_recue'), icon: Package },
+    { label: t('step_confection'), icon: Scissors },
     {
-      label: isAeroport ? 'Retrait Aéroport' : 'Livraison Domicile',
+      label: isAeroport ? t('step_aeroport') : t('step_domicile'),
       icon: isAeroport ? Plane : Truck,
     },
   ]
 
-  // Charge les messages
   useEffect(() => {
     const supabase = createClient()
 
@@ -79,7 +79,6 @@ export default function CompteDashboard({
 
     loadMessages()
 
-    // Realtime : écoute les nouveaux messages
     const channel = supabase
       .channel(`chat-${order.id}`)
       .on(
@@ -101,7 +100,6 @@ export default function CompteDashboard({
     }
   }, [order.id])
 
-  // Scroll automatique vers le bas
   useEffect(() => {
     if (chatRef.current) {
       chatRef.current.scrollTop = chatRef.current.scrollHeight
@@ -126,7 +124,6 @@ export default function CompteDashboard({
 
   return (
     <div className="max-w-4xl mx-auto p-6 sm:p-8 py-12 space-y-6">
-      {/* HEADER COMPTE */}
       <div className="bg-gradient-to-b from-gray-900 to-black p-6 rounded-2xl border border-white/10">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-white/10">
           <div className="flex items-center gap-4">
@@ -135,7 +132,7 @@ export default function CompteDashboard({
             </div>
             <div>
               <h1 className="font-cinzel text-xl font-bold text-white">
-                Bonjour, {order.client_nom}
+                {t('bonjour')}, {order.client_nom}
               </h1>
               <p className="text-xs text-gray-400 font-mono">{order.numero_suivi}</p>
             </div>
@@ -144,47 +141,45 @@ export default function CompteDashboard({
             onClick={onLogout}
             className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-gray-300 text-[11px] hover:bg-white/10 flex items-center gap-1.5"
           >
-            <LogOut className="w-3.5 h-3.5" /> Déconnexion
+            <LogOut className="w-3.5 h-3.5" /> {t('deconnexion')}
           </button>
         </div>
 
-        {/* COMMANDE */}
         <div className="mt-6 space-y-4">
           <h2 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
-            <Package className="w-4 h-4" /> Votre commande
+            <Package className="w-4 h-4" /> {t('commande_title')}
           </h2>
           <div className="bg-black/60 p-4 rounded-xl border border-white/5 space-y-3">
             <div className="flex justify-between items-center text-sm">
-              <span className="text-gray-400">Carnet</span>
+              <span className="text-gray-400">{t('carnet')}</span>
               <span className="text-white font-bold">{order.carnet_titre || '—'}</span>
             </div>
             <div className="flex justify-between items-center text-sm">
-              <span className="text-gray-400">Montant</span>
+              <span className="text-gray-400">{t('montant')}</span>
               <span className="text-amber-300 font-bold">
                 {format(order.montant_total, 'EUR')}
               </span>
             </div>
             {order.numero_vol && (
               <div className="flex justify-between items-center text-sm">
-                <span className="text-gray-400">Vol</span>
+                <span className="text-gray-400">{t('vol')}</span>
                 <span className="text-white font-mono">{order.numero_vol}</span>
               </div>
             )}
             {order.date_atterrissage && (
               <div className="flex justify-between items-center text-sm">
-                <span className="text-gray-400">Arrivée</span>
+                <span className="text-gray-400">{t('arrivee')}</span>
                 <span className="text-white">
-                  {new Date(order.date_atterrissage).toLocaleDateString('fr-FR')}
+                  {new Date(order.date_atterrissage).toLocaleDateString(locale === 'en' ? 'en-US' : 'fr-FR')}
                 </span>
               </div>
             )}
           </div>
         </div>
 
-        {/* TRACKER */}
         <div className="mt-6 space-y-3">
           <h2 className="text-xs font-bold uppercase tracking-wider text-amber-400">
-            Suivi de confection
+            {t('suivi_title')}
           </h2>
           <div className="grid grid-cols-3 gap-2">
             {STEPS.map((step, i) => {
@@ -213,10 +208,9 @@ export default function CompteDashboard({
         </div>
       </div>
 
-      {/* CHAT */}
       <div className="bg-gradient-to-b from-gray-900 to-black p-6 rounded-2xl border border-white/10 space-y-4">
         <h2 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
-          <MessageSquare className="w-4 h-4" /> Atelier & Service Client
+          <MessageSquare className="w-4 h-4" /> {t('chat_title')}
         </h2>
 
         <div
@@ -225,7 +219,7 @@ export default function CompteDashboard({
         >
           {messages.length === 0 && (
             <p className="text-center text-gray-500 text-xs italic py-8">
-              Aucun message pour l&apos;instant. Écrivez-nous pour toute question.
+              {t('chat_vide')}
             </p>
           )}
           {messages.map((m) => (
@@ -237,12 +231,8 @@ export default function CompteDashboard({
                   : 'bg-white/5 border border-white/10 text-gray-300'
               }`}
             >
-              <span
-                className={`text-[9px] font-bold block mb-0.5 ${
-                  m.sender_type === 'client' ? 'text-amber-400' : 'text-amber-400'
-                }`}
-              >
-                {m.sender_type === 'client' ? 'Vous' : 'Atelier Vint\'ART'}
+              <span className="text-[9px] font-bold text-amber-400 block mb-0.5">
+                {m.sender_type === 'client' ? t('chat_vous') : t('chat_atelier')}
               </span>
               {m.message}
             </div>
@@ -254,7 +244,7 @@ export default function CompteDashboard({
             type="text"
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
-            placeholder="Écrire un message à l'atelier..."
+            placeholder={t('chat_placeholder')}
             className="flex-grow bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
           />
           <button
@@ -262,7 +252,7 @@ export default function CompteDashboard({
             disabled={sending || !newMessage.trim()}
             className="px-4 py-2 bg-amber-500 text-black text-xs font-bold rounded-xl hover:bg-amber-400 disabled:opacity-50 flex items-center gap-1.5"
           >
-            <Send className="w-3.5 h-3.5" /> Envoyer
+            <Send className="w-3.5 h-3.5" /> {t('chat_envoyer')}
           </button>
         </form>
       </div>

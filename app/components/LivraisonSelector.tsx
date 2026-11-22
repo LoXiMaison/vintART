@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { Truck, Plane } from 'lucide-react'
 
 export type LivraisonMode = 'domicile' | 'aeroport'
@@ -21,13 +22,14 @@ export default function LivraisonSelector({
   dateAtterrissage,
   onDateAtterrissageChange,
 }: Props) {
+  const t = useTranslations('livraison')
+
   return (
     <div className="space-y-3">
       <label className="block text-xs font-bold text-amber-300 uppercase tracking-wider">
-        Mode de livraison
+        {t('titre')}
       </label>
 
-      {/* 2 boutons de choix */}
       <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
@@ -49,11 +51,9 @@ export default function LivraisonSelector({
                 mode === 'domicile' ? 'text-amber-300' : 'text-gray-300'
               }`}
             >
-              À domicile
+              {t('domicile')}
             </p>
-            <p className="text-[10px] text-gray-500 mt-0.5">
-              Grand Tunis — gratuit
-            </p>
+            <p className="text-[10px] text-gray-500 mt-0.5">{t('domicile_desc')}</p>
           </div>
         </button>
 
@@ -77,34 +77,31 @@ export default function LivraisonSelector({
                 mode === 'aeroport' ? 'text-amber-300' : 'text-gray-300'
               }`}
             >
-              À l&apos;aéroport
+              {t('aeroport')}
             </p>
-            <p className="text-[10px] text-gray-500 mt-0.5">
-              Tunis-Carthage à l&apos;arrivée
-            </p>
+            <p className="text-[10px] text-gray-500 mt-0.5">{t('aeroport_desc')}</p>
           </div>
         </button>
       </div>
 
-      {/* Champs vol + date (si aéroport) */}
       {mode === 'aeroport' && (
         <div className="grid grid-cols-2 gap-2 pt-1">
           <div>
             <label className="block text-[10px] text-gray-400 mb-1">
-              N° de vol *
+              {t('vol_label')}
             </label>
             <input
               type="text"
               value={numeroVol}
               onChange={(e) => onNumeroVolChange(e.target.value.toUpperCase())}
               required
-              placeholder="ex: TU721"
+              placeholder={t('vol_placeholder')}
               className="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
             />
           </div>
           <div>
             <label className="block text-[10px] text-gray-400 mb-1">
-              Date d&apos;arrivée *
+              {t('date_label')}
             </label>
             <input
               type="date"

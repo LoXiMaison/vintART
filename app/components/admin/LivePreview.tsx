@@ -17,6 +17,8 @@ type LivePreviewProps = {
   rectoLabel?: string | null
   versoLabel?: string | null
   versoDescription?: string | null
+  saison?: string | null
+  ville?: string | null
 }
 
 function calculateRemaining(expiresAt: string | null) {
@@ -45,6 +47,8 @@ export default function LivePreview({
   rectoLabel,
   versoLabel,
   versoDescription,
+  saison,
+  ville,
 }: LivePreviewProps) {
   const { format } = useCurrency()
   const [time, setTime] = useState({ d: 0, h: 0, m: 0, s: 0, expired: true })
@@ -53,21 +57,74 @@ export default function LivePreview({
 
   useEffect(() => {
     setMounted(true)
-    setTime(calculateRemaining(expiresAt))
-    const timer = setInterval(() => setTime(calculateRemaining(expiresAt)), 1000)
-    return () => clearInterval(timer)
-  }, [expiresAt])
+    if (isStar) {
+      setTime(calculateRemaining(expiresAt))
+      const timer = setInterval(() => setTime(calculateRemaining(expiresAt)), 1000)
+      return () => clearInterval(timer)
+    }
+  }, [expiresAt, isStar])
 
   const pad = (n: number) => String(n).padStart(2, '0')
 
+  // ============================
+  // MODE SAISON (non-star)
+  // ============================
+  if (!isStar) {
+    return (
+      <div className="sticky top-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <h4 className="text-[10px] uppercase tracking-widest text-amber-400 font-bold">
+            Aperçu — Carte Saison
+          </h4>
+          <span className="text-[9px] text-gray-500 italic">
+            (affichée sur l&apos;accueil)
+          </span>
+        </div>
+
+        <div className="bg-white/5 rounded-xl p-3 border border-white/10">
+          <div
+            className="h-40 rounded-lg bg-cover bg-center mb-3"
+            style={{
+              backgroundImage: imageRecto ? `url('${imageRecto}')` : 'none',
+              backgroundColor: imageRecto ? undefined : '#1a1a1a',
+            }}
+          >
+            {!imageRecto && (
+              <div className="h-full flex items-center justify-center text-gray-600 text-[10px]">
+                Image Recto à uploader
+              </div>
+            )}
+          </div>
+          <span className="text-[9px] uppercase tracking-widest text-amber-400 font-bold">
+            {saison || 'Saison'}
+          </span>
+          <h4 className="text-xs font-bold text-white">
+            {titre || 'Titre du carnet'}
+          </h4>
+          <p className="text-[11px] text-gray-400 mt-1">
+            {format(prix, devise)}
+            {ville ? ` • ${ville}` : ''}
+          </p>
+        </div>
+
+        <p className="text-[10px] text-gray-500 italic text-center">
+          Ce carnet apparaîtra dans le <strong className="text-amber-400">Catalogue</strong>, pas sur l&apos;accueil
+        </p>
+      </div>
+    )
+  }
+
+  // ============================
+  // MODE STAR (accueil)
+  // ============================
   return (
     <div className="sticky top-4 space-y-3">
       <div className="flex items-center justify-between">
         <h4 className="text-[10px] uppercase tracking-widest text-amber-400 font-bold flex items-center gap-1.5">
-          <Star className="w-3 h-3" /> Aperçu Live
+          <Star className="w-3 h-3" /> Aperçu — StarCard
         </h4>
         <span className="text-[9px] text-gray-500 italic">
-          (tel qu&apos;affiché sur l&apos;accueil)
+          (affichée sur l&apos;accueil)
         </span>
       </div>
 
@@ -141,46 +198,37 @@ export default function LivePreview({
         </div>
 
         <div className="space-y-4">
-          {isStar ? (
-            <div className="bg-black/60 rounded-xl p-3 border border-white/5 text-center">
-              <p className="text-[10px] uppercase tracking-widest text-gray-400 mb-1">
-                Disparition dans
-              </p>
-              <div className="grid grid-cols-4 gap-1 text-center font-mono">
-                <div className="bg-white/5 rounded p-1">
-                  <span className="block text-base font-bold text-amber-300">
-                    {mounted ? pad(time.d) : '--'}
-                  </span>
-                  <span className="text-[8px] text-gray-400 uppercase">J</span>
-                </div>
-                <div className="bg-white/5 rounded p-1">
-                  <span className="block text-base font-bold text-amber-300">
-                    {mounted ? pad(time.h) : '--'}
-                  </span>
-                  <span className="text-[8px] text-gray-400 uppercase">H</span>
-                </div>
-                <div className="bg-white/5 rounded p-1">
-                  <span className="block text-base font-bold text-amber-300">
-                    {mounted ? pad(time.m) : '--'}
-                  </span>
-                  <span className="text-[8px] text-gray-400 uppercase">M</span>
-                </div>
-                <div className="bg-white/5 rounded p-1">
-                  <span className="block text-base font-bold text-amber-300">
-                    {mounted ? pad(time.s) : '--'}
-                  </span>
-                  <span className="text-[8px] text-gray-400 uppercase">S</span>
-                </div>
+          <div className="bg-black/60 rounded-xl p-3 border border-white/5 text-center">
+            <p className="text-[10px] uppercase tracking-widest text-gray-400 mb-1">
+              Disparition dans
+            </p>
+            <div className="grid grid-cols-4 gap-1 text-center font-mono">
+              <div className="bg-white/5 rounded p-1">
+                <span className="block text-base font-bold text-amber-300">
+                  {mounted ? pad(time.d) : '--'}
+                </span>
+                <span className="text-[8px] text-gray-400 uppercase">J</span>
+              </div>
+              <div className="bg-white/5 rounded p-1">
+                <span className="block text-base font-bold text-amber-300">
+                  {mounted ? pad(time.h) : '--'}
+                </span>
+                <span className="text-[8px] text-gray-400 uppercase">H</span>
+              </div>
+              <div className="bg-white/5 rounded p-1">
+                <span className="block text-base font-bold text-amber-300">
+                  {mounted ? pad(time.m) : '--'}
+                </span>
+                <span className="text-[8px] text-gray-400 uppercase">M</span>
+              </div>
+              <div className="bg-white/5 rounded p-1">
+                <span className="block text-base font-bold text-amber-300">
+                  {mounted ? pad(time.s) : '--'}
+                </span>
+                <span className="text-[8px] text-gray-400 uppercase">S</span>
               </div>
             </div>
-          ) : (
-            <div className="bg-black/40 rounded-xl p-3 border border-dashed border-white/10 text-center">
-              <p className="text-[10px] text-gray-500 italic">
-                Ce carnet n&apos;est pas marqué STAR<br />
-                → Il apparaîtra dans le Catalogue
-              </p>
-            </div>
-          )}
+          </div>
 
           <button
             disabled
