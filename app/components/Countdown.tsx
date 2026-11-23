@@ -13,27 +13,9 @@ type TimeLeft = {
   hours: number
   minutes: number
   seconds: number
-  expired: boolean
 }
 
-const ZERO: TimeLeft = { days: 0, hours: 0, minutes: 0, seconds: 0, expired: false }
-
-function calculateTimeLeft(expiresAt: string | null): TimeLeft {
-  if (!expiresAt) {
-    return { days: 0, hours: 0, minutes: 0, seconds: 0, expired: true }
-  }
-  const diff = new Date(expiresAt).getTime() - Date.now()
-  if (diff <= 0) {
-    return { days: 0, hours: 0, minutes: 0, seconds: 0, expired: true }
-  }
-  return {
-    days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-    hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-    minutes: Math.floor((diff / (1000 * 60)) % 60),
-    seconds: Math.floor((diff / 1000) % 60),
-    expired: false,
-  }
-}
+const ZERO: TimeLeft = { days: 0, hours: 0, minutes: 0, seconds: 0 }
 
 export default function Countdown({ expiresAt, onExpire }: CountdownProps) {
   const t = useTranslations('star_card')
@@ -42,16 +24,36 @@ export default function Countdown({ expiresAt, onExpire }: CountdownProps) {
 
   useEffect(() => {
     setMounted(true)
-    setTimeLeft(calculateTimeLeft(expiresAt))
+
+    function compute(): TimeLeft & { expired: boolean } {
+      if (!expiresAt) {
+        return { days: 0, hours: 0, minutes: 0, seconds: 0, expired: false }
+      }
+      const diff = new Date(expiresAt).getTime() - Date.now()
+      if (diff <= 0) {
+        return { days: 0, hours: 0, minutes: 0, seconds: 0, expired: true }
+      }
+      return {
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+        minutes: Math.floor((diff / (1000 * 60)) % 60),
+        seconds: Math.floor((diff / 1000) % 60),
+        expired: false,
+      }
+    }
+
+    const initial = compute()
+    setTimeLeft(initial)
+    if (initial.expired && onExpire) onExpire()
 
     const timer = setInterval(() => {
-      const next = calculateTimeLeft(expiresAt)
+      const next = compute()
       setTimeLeft(next)
       if (next.expired && onExpire) onExpire()
     }, 1000)
 
     return () => clearInterval(timer)
-  }, [expiresAt, onExpire])
+  }, [expiresAt])
 
   const pad = (n: number) => String(n).padStart(2, '0')
 

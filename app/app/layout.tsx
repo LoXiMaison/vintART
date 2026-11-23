@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Cinzel, Montserrat } from "next/font/google";
 import "./globals.css";
 import { CurrencyProvider } from "@/lib/currency/CurrencyContext";
@@ -28,7 +29,9 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body className={`${cinzel.variable} ${montserrat.variable} antialiased min-h-screen flex flex-col`}>
-        <CurrencyProvider>{children}</CurrencyProvider>
+        <Suspense fallback={null}>
+          <CurrencyProvider>{children}</CurrencyProvider>
+        </Suspense>
       </body>
     </html>
   );

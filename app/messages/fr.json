@@ -18,7 +18,10 @@
     "hero_subtitle": "Chaque pièce est une œuvre unique. À la fin du compte à rebours, l'édition disparaît définitivement pour laisser sa carte vacante.",
     "collections_title": "Collections des 4 Saisons",
     "collections_subtitle": "Le catalogue complet décliné selon le rythme tunisien.",
-    "voir_catalogue": "Voir tout le catalogue",
+    "specialites_title": "Éditions Spéciales",
+    "specialites_subtitle": "Des pièces uniques pour les grandes occasions.",
+    "univers_carnets": "L'univers de nos carnets",
+    "voir_catalogue": "Explorer la boutique complète",
     "voir_catalogue_short": "Voir le catalogue"
   },
   "star_card": {
@@ -42,6 +45,7 @@
     "title": "Showroom & Catalogue Global",
     "subtitle": "Explorez toutes nos pièces selon la saison ou la ville.",
     "filtre_saison": "Saison",
+    "filtre_specialite": "Spécialité",
     "filtre_ville": "Ville",
     "toutes": "Toutes",
     "resultats": "{count} pièce(s) trouvée(s)",

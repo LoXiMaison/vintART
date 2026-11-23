@@ -18,7 +18,10 @@
     "hero_subtitle": "Each piece is a unique work. When the countdown ends, the edition disappears forever, leaving its vacant card.",
     "collections_title": "4 Seasons Collections",
     "collections_subtitle": "The complete catalogue declined to the Tunisian rhythm.",
-    "voir_catalogue": "See the full catalogue",
+    "specialites_title": "Special Editions",
+    "specialites_subtitle": "Unique pieces for the great occasions.",
+    "univers_carnets": "The universe of our journals",
+    "voir_catalogue": "Explore the full boutique",
     "voir_catalogue_short": "See catalogue"
   },
   "star_card": {
@@ -42,6 +45,7 @@
     "title": "Showroom & Global Catalogue",
     "subtitle": "Explore all our pieces by season or city.",
     "filtre_saison": "Season",
+    "filtre_specialite": "Specialty",
     "filtre_ville": "City",
     "toutes": "All",
     "resultats": "{count} piece(s) found",

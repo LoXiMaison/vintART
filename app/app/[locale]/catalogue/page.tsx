@@ -13,7 +13,10 @@ type Carnet = {
   prix: number
   devise: string | null
   image_recto: string
+  image_verso: string | null
   saison: string | null
+  specialite: string | null
+  categorie: string | null
   ville: string | null
   reliure: string | null
   is_star: boolean
@@ -26,7 +29,51 @@ const SAISON_KEYS: Record<string, string> = {
   'Hiver': 'saison_hiver',
 }
 
-const VILLES = ['Tunis', 'Sidi Bou Saïd', 'Carthage', 'Grand Sud']
+function FilterGroup({
+  label,
+  options,
+  value,
+  onChange,
+  formatLabel,
+}: {
+  label: string
+  options: string[]
+  value: string
+  onChange: (v: string) => void
+  formatLabel?: (v: string) => string
+}) {
+  const t = useTranslations('catalogue')
+  return (
+    <div>
+      <p className="text-[10px] uppercase tracking-widest text-gray-500 mb-2">{label}</p>
+      <div className="flex flex-wrap gap-2">
+        <button
+          onClick={() => onChange('Toutes')}
+          className={`px-4 py-1.5 rounded-full text-xs transition-all ${
+            value === 'Toutes'
+              ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+              : 'bg-white/5 text-gray-400 border border-white/10 hover:text-white'
+          }`}
+        >
+          {t('toutes')}
+        </button>
+        {options.map((o) => (
+          <button
+            key={o}
+            onClick={() => onChange(o)}
+            className={`px-4 py-1.5 rounded-full text-xs transition-all ${
+              value === o
+                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                : 'bg-white/5 text-gray-400 border border-white/10 hover:text-white'
+            }`}
+          >
+            {formatLabel ? formatLabel(o) : o}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export default function CataloguePage() {
   const { format } = useCurrency()
@@ -35,6 +82,7 @@ export default function CataloguePage() {
   const [carnets, setCarnets] = useState<Carnet[]>([])
   const [loading, setLoading] = useState(true)
   const [saison, setSaison] = useState('Toutes')
+  const [specialite, setSpecialite] = useState('Toutes')
   const [ville, setVille] = useState('Toutes')
 
   useEffect(() => {
@@ -51,85 +99,48 @@ export default function CataloguePage() {
     load()
   }, [])
 
+  const saisons = [...new Set(carnets.map((c) => c.saison).filter(Boolean))] as string[]
+  const specialites = [...new Set(carnets.map((c) => c.specialite).filter(Boolean))] as string[]
+  const villes = [...new Set(carnets.map((c) => c.ville).filter(Boolean))] as string[]
+
+  const seasonLabel = (s: string) => (SAISON_KEYS[s] ? t(SAISON_KEYS[s]) : s)
+
   const filtered = carnets.filter((c) => {
     const matchSaison = saison === 'Toutes' || c.saison === saison
+    const matchSpecialite = specialite === 'Toutes' || c.specialite === specialite
     const matchVille = ville === 'Toutes' || c.ville === ville
-    return matchSaison && matchVille
+    return matchSaison && matchSpecialite && matchVille
   })
 
   return (
     <div className="max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-8">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-white/10">
         <div>
-          <h2 className="font-cinzel text-3xl font-bold text-white">
-            {t('title')}
-          </h2>
+          <h2 className="font-cinzel text-3xl font-bold text-white">{t('title')}</h2>
           <p className="text-xs text-gray-400 mt-1">{t('subtitle')}</p>
         </div>
       </div>
 
       <div className="space-y-3">
-        <div>
-          <p className="text-[10px] uppercase tracking-widest text-gray-500 mb-2">
-            {t('filtre_saison')}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => setSaison('Toutes')}
-              className={`px-4 py-1.5 rounded-full text-xs transition-all ${
-                saison === 'Toutes'
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                  : 'bg-white/5 text-gray-400 border border-white/10 hover:text-white'
-              }`}
-            >
-              {t('toutes')}
-            </button>
-            {Object.keys(SAISON_KEYS).map((s) => (
-              <button
-                key={s}
-                onClick={() => setSaison(s)}
-                className={`px-4 py-1.5 rounded-full text-xs transition-all ${
-                  saison === s
-                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                    : 'bg-white/5 text-gray-400 border border-white/10 hover:text-white'
-                }`}
-              >
-                {t(SAISON_KEYS[s])}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <p className="text-[10px] uppercase tracking-widest text-gray-500 mb-2">
-            {t('filtre_ville')}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => setVille('Toutes')}
-              className={`px-4 py-1.5 rounded-full text-xs transition-all ${
-                ville === 'Toutes'
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                  : 'bg-white/5 text-gray-400 border border-white/10 hover:text-white'
-              }`}
-            >
-              {t('toutes')}
-            </button>
-            {VILLES.map((v) => (
-              <button
-                key={v}
-                onClick={() => setVille(v)}
-                className={`px-4 py-1.5 rounded-full text-xs transition-all ${
-                  ville === v
-                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                    : 'bg-white/5 text-gray-400 border border-white/10 hover:text-white'
-                }`}
-              >
-                {v}
-              </button>
-            ))}
-          </div>
-        </div>
+        <FilterGroup
+          label={t('filtre_saison')}
+          options={saisons}
+          value={saison}
+          onChange={setSaison}
+          formatLabel={seasonLabel}
+        />
+        <FilterGroup
+          label={t('filtre_specialite')}
+          options={specialites}
+          value={specialite}
+          onChange={setSpecialite}
+        />
+        <FilterGroup
+          label={t('filtre_ville')}
+          options={villes}
+          value={ville}
+          onChange={setVille}
+        />
       </div>
 
       <p className="text-xs text-amber-300">
@@ -143,12 +154,71 @@ export default function CataloguePage() {
             className="rounded-2xl bg-gradient-to-b from-gray-900 to-black p-4 border border-white/10 hover:border-amber-500/40 transition-all flex flex-col justify-between"
           >
             <div>
-              <div
-                className="h-60 rounded-xl bg-cover bg-center mb-4"
-                style={{ backgroundImage: `url('${c.image_recto}')` }}
-              />
+              {/* FLIP CARD A5 + VELOURS */}
+              <div className="mb-4 flex items-center justify-center">
+                <div className="card-flip aspect-[148/210] h-64 cursor-pointer">
+                  <div className="card-inner relative w-full h-full">
+                    {/* FRONT */}
+                    <div
+                      className="card-front absolute inset-0 rounded-lg overflow-hidden relative"
+                      style={{
+                        background:
+                          'radial-gradient(ellipse at center, #1f0808 0%, #0d0303 70%, #050101 100%)',
+                        boxShadow:
+                          'inset 0 0 40px rgba(0,0,0,0.8), inset 0 1px 0 rgba(212,175,55,0.1)',
+                      }}
+                    >
+                      <div
+                        className="absolute inset-0 pointer-events-none opacity-40"
+                        style={{
+                          background:
+                            'radial-gradient(ellipse at 50% 0%, rgba(212,175,55,0.12) 0%, transparent 60%)',
+                        }}
+                      />
+                      <div
+                        className="relative w-full h-full bg-no-repeat bg-center z-10"
+                        style={{
+                          backgroundImage: `url('${c.image_recto}')`,
+                          backgroundSize: 'cover',
+                        }}
+                      />
+                    </div>
+
+                    {/* BACK */}
+                    {c.image_verso && (
+                      <div
+                        className="card-back absolute inset-0 rounded-lg overflow-hidden relative"
+                        style={{
+                          background:
+                            'radial-gradient(ellipse at center, #1f0808 0%, #0d0303 70%, #050101 100%)',
+                          boxShadow:
+                            'inset 0 0 40px rgba(0,0,0,0.8), inset 0 1px 0 rgba(212,175,55,0.1)',
+                        }}
+                      >
+                        <div
+                          className="absolute inset-0 pointer-events-none opacity-40"
+                          style={{
+                            background:
+                              'radial-gradient(ellipse at 50% 0%, rgba(212,175,55,0.12) 0%, transparent 60%)',
+                          }}
+                        />
+                        <div
+                          className="relative w-full h-full bg-no-repeat bg-center z-10"
+                          style={{
+                            backgroundImage: `url('${c.image_verso}')`,
+                            backgroundSize: 'cover',
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
               <span className="text-[9px] uppercase tracking-widest text-amber-400 font-bold">
-                {c.saison && SAISON_KEYS[c.saison] ? t(SAISON_KEYS[c.saison]) : c.saison} • {c.ville}
+                {[c.specialite, c.saison ? seasonLabel(c.saison) : null, c.ville]
+                  .filter(Boolean)
+                  .join(' • ')}
               </span>
               <h3 className="font-cinzel text-lg font-bold text-white">{c.titre}</h3>
               <p className="text-xs text-gray-400 mt-2 line-clamp-2">{c.description}</p>
@@ -169,9 +239,7 @@ export default function CataloguePage() {
       </div>
 
       {!loading && filtered.length === 0 && (
-        <p className="text-center text-gray-500 text-sm py-12">
-          {t('aucun')}
-        </p>
+        <p className="text-center text-gray-500 text-sm py-12">{t('aucun')}</p>
       )}
     </div>
   )

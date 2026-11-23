@@ -25,6 +25,10 @@ recto_label: string | null
 verso_label: string | null
 verso_description: string | null
   devise: string | null
+  categorie: string | null
+  specialite: string | null
+  en_avant_saison: boolean
+  en_avant_specialite: boolean
 }
 
 const EMPTY_CARNET: Omit<Carnet, 'id'> = {
@@ -44,10 +48,12 @@ recto_label: 'Recto • Couverture',
 verso_label: 'Verso • Pages intérieures',
 verso_description: 'Cartographie & Prompts',
 devise: 'EUR',
+categorie: 'saison',
+specialite: '',
+en_avant_saison: false,
+en_avant_specialite: false,
 }
 
-const SAISONS = ['Printemps', 'Été', 'Automne', 'Hiver']
-const VILLES = ['Tunis', 'Sidi Bou Saïd', 'Carthage', 'Grand Sud']
 const DUREES = [
   { label: '1 jour', days: 1 },
   { label: '3 jours', days: 3 },
@@ -101,6 +107,10 @@ recto_label: carnet.recto_label,
 verso_label: carnet.verso_label,
 verso_description: carnet.verso_description,
 devise: carnet.devise,
+      categorie: carnet.categorie,
+      specialite: carnet.specialite,
+      en_avant_saison: carnet.en_avant_saison,
+      en_avant_specialite: carnet.en_avant_specialite,
     }
 
     const { error } = isNew
@@ -164,6 +174,18 @@ devise: carnet.devise,
   const updateField = (field: keyof Carnet, value: string | number | boolean | null) => {
     if (!editingCarnet) return
     const updated = { ...editingCarnet, [field]: value }
+    if (isNewMode) setCreating(updated)
+    else setEditing(updated)
+  }
+
+  const updateCategorie = (val: string) => {
+    if (!editingCarnet) return
+    const updated = {
+      ...editingCarnet,
+      categorie: val,
+      en_avant_saison: val === 'saison' ? editingCarnet.en_avant_saison : false,
+      en_avant_specialite: val === 'specialite' ? editingCarnet.en_avant_specialite : false,
+    }
     if (isNewMode) setCreating(updated)
     else setEditing(updated)
   }
@@ -239,32 +261,46 @@ devise: carnet.devise,
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-gray-400 mb-1">Saison</label>
+                <label className="block text-[10px] text-gray-400 mb-1">Catégorie</label>
                 <select
-                  value={editingCarnet.saison || ''}
-                  onChange={(e) => updateField('saison', e.target.value)}
+                  value={editingCarnet.categorie || 'catalogue'}
+                  onChange={(e) => updateCategorie(e.target.value)}
                   className="w-full bg-black border border-white/10 rounded px-2 py-1 text-xs text-white"
                 >
-                  {SAISONS.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
+                  <option value="saison">Saison</option>
+                  <option value="specialite">Spécialité</option>
+                  <option value="catalogue">Catalogue</option>
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] text-gray-400 mb-1">Ville</label>
-                <select
+                <label className="block text-[10px] text-gray-400 mb-1">Ville (texte libre)</label>
+                <input
+                  type="text"
                   value={editingCarnet.ville || ''}
                   onChange={(e) => updateField('ville', e.target.value)}
+                  placeholder="ex: Tunis"
                   className="w-full bg-black border border-white/10 rounded px-2 py-1 text-xs text-white"
-                >
-                  {VILLES.map((v) => (
-                    <option key={v} value={v}>
-                      {v}
-                    </option>
-                  ))}
-                </select>
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] text-gray-400 mb-1">Saison (libre)</label>
+                <input
+                  type="text"
+                  value={editingCarnet.saison || ''}
+                  onChange={(e) => updateField('saison', e.target.value)}
+                  placeholder="ex: Printemps"
+                  className="w-full bg-black border border-white/10 rounded px-2 py-1 text-xs text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] text-gray-400 mb-1">Spécialité (libre)</label>
+                <input
+                  type="text"
+                  value={editingCarnet.specialite || ''}
+                  onChange={(e) => updateField('specialite', e.target.value)}
+                  placeholder="ex: Spécial 20 ans"
+                  className="w-full bg-black border border-white/10 rounded px-2 py-1 text-xs text-white"
+                />
               </div>
 
                             <div className="col-span-2">
@@ -365,6 +401,33 @@ devise: carnet.devise,
               )}
             </div>
 
+            {/* MISE EN AVANT GRILLES */}
+            <div className="grid grid-cols-2 gap-3">
+              <label className={`flex items-center gap-2 text-[11px] text-gray-300 cursor-pointer bg-black/40 p-2 rounded border border-white/5 ${editingCarnet.categorie === 'saison' ? '' : 'opacity-50 cursor-not-allowed'}`}>
+                <input
+                  type="checkbox"
+                  checked={editingCarnet.en_avant_saison}
+                  disabled={editingCarnet.categorie !== 'saison'}
+                  onChange={(e) => updateField('en_avant_saison', e.target.checked)}
+                  className="accent-amber-500"
+                />
+                🌸 Mettre en avant — Grille Saisons
+              </label>
+              <label className={`flex items-center gap-2 text-[11px] text-gray-300 cursor-pointer bg-black/40 p-2 rounded border border-white/5 ${editingCarnet.categorie === 'specialite' ? '' : 'opacity-50 cursor-not-allowed'}`}>
+                <input
+                  type="checkbox"
+                  checked={editingCarnet.en_avant_specialite}
+                  disabled={editingCarnet.categorie !== 'specialite'}
+                  onChange={(e) => updateField('en_avant_specialite', e.target.checked)}
+                  className="accent-amber-500"
+                />
+                ✨ Mettre en avant — Grille Spécialités
+              </label>
+            </div>
+            <p className="text-[10px] text-gray-500 -mt-1">
+              « Saisons » exige la catégorie Saison · « Spécialités » exige la catégorie Spécialité.
+            </p>
+
             {editingCarnet.is_star && editingCarnet.expires_at && (
               <p className="text-[10px] text-amber-300 font-mono bg-amber-500/10 p-2 rounded">
                 ⏰ Expire le : {new Date(editingCarnet.expires_at).toLocaleString('fr-FR')}
@@ -406,6 +469,10 @@ devise: carnet.devise,
   devise={(editingCarnet.devise as CurrencyCode) || 'EUR'}
   saison={editingCarnet.saison}
   ville={editingCarnet.ville}
+  categorie={editingCarnet.categorie}
+  specialite={editingCarnet.specialite}
+  enAvantSaison={editingCarnet.en_avant_saison}
+  enAvantSpecialite={editingCarnet.en_avant_specialite}
 />
         </div>
       )}
@@ -425,9 +492,15 @@ devise: carnet.devise,
                   {c.is_star && (
                     <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
                   )}
+                  {c.en_avant_saison && (
+                    <span className="text-[9px] text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded px-1.5 py-0.5">Saison</span>
+                  )}
+                  {c.en_avant_specialite && (
+                    <span className="text-[9px] text-sky-300 bg-sky-500/10 border border-sky-500/30 rounded px-1.5 py-0.5">Spécialité</span>
+                  )}
                 </div>
                 <p className="text-[11px] text-gray-400">
-                  {c.prix} EUR • {c.saison || '—'} • {c.ville || '—'} • Stock: {c.stock}
+                  {c.prix} EUR • {c.categorie || 'catalogue'} • {c.saison || '—'} • {c.specialite || '—'} • {c.ville || '—'} • Stock: {c.stock}
                 </p>
                 {c.is_star && c.expires_at && (
                   <p className="text-[10px] text-amber-300 font-mono mt-0.5">

@@ -73,36 +73,48 @@ export default function StarCard({
           </span>
         </div>
 
-        <div className="card-flip w-full h-72 rounded-xl overflow-hidden cursor-pointer my-2 border border-white/10 group">
-          <div className="card-inner relative w-full h-full text-center">
-            <div
-              className="card-front absolute w-full h-full bg-cover bg-center rounded-xl flex items-end p-4"
-              style={{ backgroundImage: `url('${imageRecto}')` }}
-            >
-              <div className="w-full bg-black/60 backdrop-blur-md p-2 rounded-lg border border-white/10 text-left">
-                <p className="text-[10px] text-amber-400 uppercase font-bold">
-                  {rectoLabel || t('recto_label')}
-                </p>
-                <p className="text-xs text-white font-cinzel font-bold">{titre}</p>
-              </div>
-            </div>
-            <div
-              className="card-back absolute w-full h-full bg-cover bg-center rounded-xl flex items-end p-4"
-              style={{
-                backgroundImage: `url('${imageVerso || imageRecto}')`,
-              }}
-            >
-              <div className="w-full bg-black/60 backdrop-blur-md p-2 rounded-lg border border-white/10 text-left">
-                <p className="text-[10px] text-amber-400 uppercase font-bold">
-                  {versoLabel || t('verso_label')}
-                </p>
-                <p className="text-xs text-white">
-                  {versoDescription || t('verso_desc_default')}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+   <div className="card-flip w-full h-[500px] my-2 flex items-center justify-center group">
+  <div
+    className="card-inner relative h-full aspect-[148/210] rounded-xl overflow-hidden cursor-pointer"
+    style={{ transformStyle: 'preserve-3d' }}
+  >
+    {/* FRONT */}
+    <div className="card-front absolute inset-0 bg-black flex items-center justify-center overflow-hidden">
+      <div
+        className="w-full h-full bg-no-repeat bg-center"
+        style={{
+          backgroundImage: `url('${imageRecto}')`,
+          backgroundSize: 'cover',
+        }}
+      />
+      <div className="absolute bottom-0 left-0 right-0 bg-black/70 backdrop-blur-md p-2 border-t border-amber-500/20 text-left">
+        <p className="text-[10px] text-amber-400 uppercase font-bold">
+          {rectoLabel || t('recto_label')}
+        </p>
+        <p className="text-xs text-white font-cinzel font-bold">{titre}</p>
+      </div>
+    </div>
+
+    {/* BACK */}
+    <div className="card-back absolute inset-0 bg-black flex items-center justify-center overflow-hidden">
+      <div
+        className="w-full h-full bg-no-repeat bg-center"
+        style={{
+          backgroundImage: `url('${imageVerso || imageRecto}')`,
+          backgroundSize: 'cover',
+        }}
+      />
+      <div className="absolute bottom-0 left-0 right-0 bg-black/70 backdrop-blur-md p-2 border-t border-amber-500/20 text-left">
+        <p className="text-[10px] text-amber-400 uppercase font-bold">
+          {versoLabel || t('verso_label')}
+        </p>
+        <p className="text-xs text-white">
+          {versoDescription || t('verso_desc_default')}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
         <p className="text-[10px] text-center text-gray-400 mb-4 italic">
           {t('survolez')}
         </p>

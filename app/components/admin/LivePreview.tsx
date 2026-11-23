@@ -19,6 +19,10 @@ type LivePreviewProps = {
   versoDescription?: string | null
   saison?: string | null
   ville?: string | null
+  categorie?: string | null
+  specialite?: string | null
+  enAvantSaison?: boolean
+  enAvantSpecialite?: boolean
 }
 
 function calculateRemaining(expiresAt: string | null) {
@@ -49,6 +53,10 @@ export default function LivePreview({
   versoDescription,
   saison,
   ville,
+  categorie,
+  specialite,
+  enAvantSaison,
+  enAvantSpecialite,
 }: LivePreviewProps) {
   const { format } = useCurrency()
   const [time, setTime] = useState({ d: 0, h: 0, m: 0, s: 0, expired: true })
@@ -70,33 +78,65 @@ export default function LivePreview({
   // MODE SAISON (non-star)
   // ============================
   if (!isStar) {
+    const isSaisonAvant = enAvantSaison === true && categorie === 'saison'
+    const isSpecialiteAvant = enAvantSpecialite === true && categorie === 'specialite'
+    const modeLabel = isSaisonAvant
+      ? 'Carte Saison'
+      : isSpecialiteAvant
+        ? 'Carte Spécialité'
+        : 'Carte Catalogue'
+    const badgeLabel = isSaisonAvant
+      ? saison || 'Saison'
+      : isSpecialiteAvant
+        ? specialite || 'Spécialité'
+        : categorie === 'saison'
+          ? saison || 'Saison'
+          : specialite || 'Collection'
+    const destinationText = isSaisonAvant
+      ? "Ce carnet sera mis en avant dans la grille « 4 Saisons » de l'accueil."
+      : isSpecialiteAvant
+        ? "Ce carnet sera mis en avant dans la grille « 4 Spécialités » de l'accueil."
+        : "Ce carnet apparaîtra dans le Catalogue, pas sur l'accueil."
+
     return (
       <div className="sticky top-4 space-y-3">
         <div className="flex items-center justify-between">
           <h4 className="text-[10px] uppercase tracking-widest text-amber-400 font-bold">
-            Aperçu — Carte Saison
+            Aperçu — {modeLabel}
           </h4>
           <span className="text-[9px] text-gray-500 italic">
-            (affichée sur l&apos;accueil)
+            ({isSaisonAvant || isSpecialiteAvant ? "affichée sur l'accueil" : 'affichée au catalogue'})
           </span>
         </div>
 
         <div className="bg-white/5 rounded-xl p-3 border border-white/10">
-          <div
-            className="h-40 rounded-lg bg-cover bg-center mb-3"
-            style={{
-              backgroundImage: imageRecto ? `url('${imageRecto}')` : 'none',
-              backgroundColor: imageRecto ? undefined : '#1a1a1a',
-            }}
-          >
-            {!imageRecto && (
-              <div className="h-full flex items-center justify-center text-gray-600 text-[10px]">
-                Image Recto à uploader
-              </div>
-            )}
-          </div>
+<div className="mb-3 flex items-center justify-center">
+  <div
+    className="aspect-[148/210] h-64 rounded-lg overflow-hidden relative"
+    style={{
+      background:
+        'radial-gradient(ellipse at center, #1f0808 0%, #0d0303 70%, #050101 100%)',
+      boxShadow: 'inset 0 0 40px rgba(0,0,0,0.8), inset 0 1px 0 rgba(212,175,55,0.1)',
+    }}
+  >
+    <div
+      className="absolute inset-0 pointer-events-none opacity-40"
+      style={{
+        background:
+          'radial-gradient(ellipse at 50% 0%, rgba(212,175,55,0.12) 0%, transparent 60%)',
+      }}
+    />
+    <div
+      className="relative w-full h-full bg-no-repeat bg-center z-10"
+      style={{
+        backgroundImage: imageRecto ? `url('${imageRecto}')` : 'none',
+        backgroundSize: 'cover',
+      }}
+    />
+  </div>
+</div>
           <span className="text-[9px] uppercase tracking-widest text-amber-400 font-bold">
-            {saison || 'Saison'}
+            {badgeLabel}
           </span>
           <h4 className="text-xs font-bold text-white">
             {titre || 'Titre du carnet'}
@@ -108,7 +148,7 @@ export default function LivePreview({
         </div>
 
         <p className="text-[10px] text-gray-500 italic text-center">
-          Ce carnet apparaîtra dans le <strong className="text-amber-400">Catalogue</strong>, pas sur l&apos;accueil
+          {destinationText}
         </p>
       </div>
     )
@@ -117,7 +157,7 @@ export default function LivePreview({
   // ============================
   // MODE STAR (accueil)
   // ============================
-  return (
+   return (
     <div className="sticky top-4 space-y-3">
       <div className="flex items-center justify-between">
         <h4 className="text-[10px] uppercase tracking-widest text-amber-400 font-bold flex items-center gap-1.5">
@@ -139,59 +179,66 @@ export default function LivePreview({
             </span>
           </div>
 
-          <div
-            className="card-flip w-full h-72 rounded-xl overflow-hidden cursor-pointer my-2 border border-white/10"
-            onMouseEnter={() => setFlipped(true)}
-            onMouseLeave={() => setFlipped(false)}
-          >
-            <div
-              className="card-inner relative w-full h-full text-center"
-              style={{ transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
-            >
-              <div
-                className="card-front absolute w-full h-full bg-cover bg-center rounded-xl flex items-end p-4"
-                style={{
-                  backgroundImage: imageRecto ? `url('${imageRecto}')` : 'none',
-                  backgroundColor: imageRecto ? undefined : '#1a1a1a',
-                }}
-              >
-                {!imageRecto && (
-                  <div className="absolute inset-0 flex items-center justify-center text-gray-600 text-[10px]">
-                    Image Recto à uploader
-                  </div>
-                )}
-                <div className="w-full bg-black/60 backdrop-blur-md p-2 rounded-lg border border-white/10 text-left">
-                  <p className="text-[10px] text-amber-400 uppercase font-bold">
-                    {rectoLabel || 'Recto • Couverture'}
-                  </p>
-                  <p className="text-xs text-white font-cinzel font-bold">
-                    {titre || 'Titre du carnet'}
-                  </p>
-                </div>
-              </div>
+     <div
+  className="card-flip w-full h-[500px] my-2 flex items-center justify-center"
+  onMouseEnter={() => setFlipped(true)}
+  onMouseLeave={() => setFlipped(false)}
+>
+  <div
+    className="card-inner relative h-full aspect-[148/210] rounded-xl overflow-hidden cursor-pointer"
+    style={{
+      transformStyle: 'preserve-3d',
+      transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+    }}
+  >
+    {/* FRONT */}
+    <div className="card-front absolute inset-0 bg-black flex items-end p-4 overflow-hidden">
+      <div
+        className="absolute inset-0 bg-no-repeat bg-center"
+        style={{
+          backgroundImage: imageRecto ? `url('${imageRecto}')` : 'none',
+          backgroundSize: 'cover',
+        }}
+      />
+      {!imageRecto && (
+        <div className="absolute inset-0 flex items-center justify-center text-gray-600 text-[10px]">
+          Image Recto à uploader
+        </div>
+      )}
+      <div className="relative w-full bg-black/60 backdrop-blur-md p-2 rounded-lg border border-white/10 text-left">
+        <p className="text-[10px] text-amber-400 uppercase font-bold">
+          {rectoLabel || 'Recto • Couverture'}
+        </p>
+        <p className="text-xs text-white font-cinzel font-bold">
+          {titre || 'Titre du carnet'}
+        </p>
+      </div>
+    </div>
 
-              <div
-                className="card-back absolute w-full h-full bg-cover bg-center rounded-xl flex items-end p-4"
-                style={{
-                  backgroundImage: imageVerso
-                    ? `url('${imageVerso}')`
-                    : imageRecto
-                    ? `url('${imageRecto}')`
-                    : 'none',
-                  backgroundColor: !imageVerso && !imageRecto ? '#1a1a1a' : undefined,
-                }}
-              >
-                <div className="w-full bg-black/60 backdrop-blur-md p-2 rounded-lg border border-white/10 text-left">
-                  <p className="text-[10px] text-amber-400 uppercase font-bold">
-                    {versoLabel || 'Verso • Pages'}
-                  </p>
-                  <p className="text-xs text-white">
-                    {versoDescription || 'Cartographie & Prompts'}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
+    {/* BACK */}
+    <div className="card-back absolute inset-0 bg-black flex items-end p-4 overflow-hidden">
+      <div
+        className="absolute inset-0 bg-no-repeat bg-center"
+        style={{
+          backgroundImage: imageVerso
+            ? `url('${imageVerso}')`
+            : imageRecto
+            ? `url('${imageRecto}')`
+            : 'none',
+          backgroundSize: 'cover',
+        }}
+      />
+      <div className="relative w-full bg-black/60 backdrop-blur-md p-2 rounded-lg border border-white/10 text-left">
+        <p className="text-[10px] text-amber-400 uppercase font-bold">
+          {versoLabel || 'Verso • Pages'}
+        </p>
+        <p className="text-xs text-white">
+          {versoDescription || 'Cartographie & Prompts'}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
           <p className="text-[10px] text-center text-gray-400 mb-4 italic">
             Survolez pour voir le recto / verso
           </p>

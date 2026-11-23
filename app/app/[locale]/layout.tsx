@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages } from 'next-intl/server'
 import Header from '@/components/Header'
@@ -16,7 +17,9 @@ export default async function LocaleLayout({
   return (
     <NextIntlClientProvider messages={messages} locale={locale}>
       <Header />
-      <main className="flex-grow">{children}</main>
+      <main className="flex-grow">
+        <Suspense fallback={null}>{children}</Suspense>
+      </main>
       <Footer />
     </NextIntlClientProvider>
   )
