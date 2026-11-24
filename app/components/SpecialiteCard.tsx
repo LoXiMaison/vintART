@@ -1,8 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { useLocale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useCurrency, CurrencyCode } from '@/lib/currency/CurrencyContext'
+import A5CardVisual from './A5CardVisual'
 
 type SpecialiteCardProps = {
   titre: string
@@ -25,75 +26,25 @@ export default function SpecialiteCard({
 }: SpecialiteCardProps) {
   const { format } = useCurrency()
   const locale = useLocale()
+  const t = useTranslations('catalogue')
 
   return (
     <Link
       href={`/${locale}/catalogue`}
-      className="bg-white/5 rounded-xl p-3 border border-white/10 hover:border-amber-500/40 transition-all group cursor-pointer block"
+      className="bg-gradient-to-b from-gray-900/70 to-black rounded-xl p-3 gold-border hover:border-amber-500/50 hover:gold-glow transition-all group cursor-pointer block"
     >
-      <div className="mb-3 group-hover:scale-[1.02] transition-transform flex items-center justify-center">
-        <div className="card-flip aspect-[148/210] h-64 cursor-pointer">
-          <div className="card-inner relative w-full h-full">
-            {/* FRONT */}
-            <div
-              className="card-front absolute inset-0 rounded-lg overflow-hidden relative"
-              style={{
-                background:
-                  'radial-gradient(ellipse at center, #1f0808 0%, #0d0303 70%, #050101 100%)',
-                boxShadow:
-                  'inset 0 0 40px rgba(0,0,0,0.8), inset 0 1px 0 rgba(212,175,55,0.1)',
-              }}
-            >
-              <div
-                className="absolute inset-0 pointer-events-none opacity-40"
-                style={{
-                  background:
-                    'radial-gradient(ellipse at 50% 0%, rgba(212,175,55,0.12) 0%, transparent 60%)',
-                }}
-              />
-              <div
-                className="relative w-full h-full bg-no-repeat bg-center z-10"
-                style={{
-                  backgroundImage: `url('${imageRecto}')`,
-                  backgroundSize: 'cover',
-                }}
-              />
-            </div>
-
-            {/* BACK */}
-            {imageVerso && (
-              <div
-                className="card-back absolute inset-0 rounded-lg overflow-hidden relative"
-                style={{
-                  background:
-                    'radial-gradient(ellipse at center, #1f0808 0%, #0d0303 70%, #050101 100%)',
-                  boxShadow:
-                    'inset 0 0 40px rgba(0,0,0,0.8), inset 0 1px 0 rgba(212,175,55,0.1)',
-                }}
-              >
-                <div
-                  className="absolute inset-0 pointer-events-none opacity-40"
-                  style={{
-                    background:
-                      'radial-gradient(ellipse at 50% 0%, rgba(212,175,55,0.12) 0%, transparent 60%)',
-                  }}
-                />
-                <div
-                  className="relative w-full h-full bg-no-repeat bg-center z-10"
-                  style={{
-                    backgroundImage: `url('${imageVerso}')`,
-                    backgroundSize: 'cover',
-                  }}
-                />
-              </div>
-            )}
-          </div>
-        </div>
+      <div className="mb-3 flex items-center justify-center">
+        <A5CardVisual
+          recto={imageRecto}
+          verso={imageVerso}
+          frameClass="h-64"
+          flipHint={t('retourner')}
+        />
       </div>
       <span className="text-[9px] uppercase tracking-widest text-amber-400 font-bold">
         ✨ {specialite}
       </span>
-      <h4 className="text-xs font-bold text-white">{titre}</h4>
+      <h4 className="text-xs font-bold text-white mt-0.5">{titre}</h4>
       <p className="text-[11px] text-gray-400 mt-1">
         {format(prix, (devise as CurrencyCode) || 'EUR')}
         {ville ? ` • ${ville}` : ''}

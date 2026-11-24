@@ -52,11 +52,13 @@ export default function ImageUpload({
       <div className="flex items-center gap-3">
         {currentUrl ? (
           <div
-            className="w-16 h-16 rounded-lg bg-cover bg-center border border-white/10 shrink-0"
+            className="w-14 aspect-[148/210] rounded-md bg-cover bg-center border border-amber-500/30 shrink-0"
             style={{ backgroundImage: `url('${currentUrl}')` }}
           />
         ) : (
-          <div className="w-16 h-16 rounded-lg bg-white/5 border border-dashed border-white/20 shrink-0" />
+          <div className="w-14 aspect-[148/210] rounded-md bg-white/5 border border-dashed border-white/20 shrink-0 flex items-center justify-center text-[8px] text-gray-600">
+            A5
+          </div>
         )}
         <label className="flex-grow cursor-pointer bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-2 text-[11px] text-gray-300 flex items-center justify-center gap-2 transition-all">
           {uploading ? (

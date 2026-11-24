@@ -1,17 +1,23 @@
 'use client'
 
 import { useState } from 'react'
-import { useTranslations } from 'next-intl'
+import Link from 'next/link'
+import { useLocale, useTranslations } from 'next-intl'
 import { Clock, ShoppingBag } from 'lucide-react'
 import Countdown from './Countdown'
+import A5CardVisual from './A5CardVisual'
 import { useCurrency, CurrencyCode } from '@/lib/currency/CurrencyContext'
+import { countdownEndOf } from '@/lib/types'
 
 type StarCardProps = {
+  id: string
   titre: string
   prix: number
   imageRecto: string
   imageVerso: string | null
   expiresAt: string | null
+  hasCountdown?: boolean
+  countdownEndDate?: string | null
   numero: string
   stock: number
   rectoLabel?: string | null
@@ -21,11 +27,14 @@ type StarCardProps = {
 }
 
 export default function StarCard({
+  id,
   titre,
   prix,
   imageRecto,
   imageVerso,
   expiresAt,
+  hasCountdown,
+  countdownEndDate,
   numero,
   stock,
   rectoLabel,
@@ -35,11 +44,15 @@ export default function StarCard({
 }: StarCardProps) {
   const t = useTranslations('star_card')
   const { format } = useCurrency()
+  const locale = useLocale()
   const [expired, setExpired] = useState(false)
 
+  const countdownEnd = countdownEndOf({ has_countdown: hasCountdown, countdown_end_date: countdownEndDate, expires_at: expiresAt })
+
+  // Carte masquée dès l'expiration du compte à rebours (état côté client).
   if (expired) {
     return (
-      <div className="relative rounded-2xl bg-black/40 p-5 border border-dashed border-white/15 flex flex-col justify-center items-center min-h-[520px] text-center space-y-4">
+      <div className="relative rounded-2xl bg-black/40 p-5 border border-dashed border-white/15 flex flex-col justify-center items-center min-h-[440px] text-center space-y-4">
         <div className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center">
           <span className="text-amber-500/40 text-2xl">✨</span>
         </div>
@@ -62,7 +75,7 @@ export default function StarCard({
   }
 
   return (
-    <div className="star-card relative rounded-2xl bg-gradient-to-b from-gray-900/80 to-black p-5 gold-border gold-glow flex flex-col justify-between min-h-[520px]">
+    <div className="star-card relative rounded-2xl bg-gradient-to-b from-gray-900/80 to-black p-5 gold-border gold-glow flex flex-col justify-between min-h-[440px]">
       <div>
         <div className="flex justify-between items-center mb-4">
           <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
@@ -73,58 +86,36 @@ export default function StarCard({
           </span>
         </div>
 
-   <div className="card-flip w-full h-[500px] my-2 flex items-center justify-center group">
-  <div
-    className="card-inner relative h-full aspect-[148/210] rounded-xl overflow-hidden cursor-pointer"
-    style={{ transformStyle: 'preserve-3d' }}
-  >
-    {/* FRONT */}
-    <div className="card-front absolute inset-0 bg-black flex items-center justify-center overflow-hidden">
-      <div
-        className="w-full h-full bg-no-repeat bg-center"
-        style={{
-          backgroundImage: `url('${imageRecto}')`,
-          backgroundSize: 'cover',
-        }}
-      />
-      <div className="absolute bottom-0 left-0 right-0 bg-black/70 backdrop-blur-md p-2 border-t border-amber-500/20 text-left">
-        <p className="text-[10px] text-amber-400 uppercase font-bold">
-          {rectoLabel || t('recto_label')}
-        </p>
-        <p className="text-xs text-white font-cinzel font-bold">{titre}</p>
-      </div>
-    </div>
+        {/* VISUEL A5 — flip 3D recto/verso, ombre "carnet posé" */}
+        <div className="flex items-center justify-center py-2">
+          <A5CardVisual
+            recto={imageRecto}
+            verso={imageVerso}
+            rectoLabel={rectoLabel}
+            versoLabel={versoLabel}
+            rectoTitle={titre}
+            versoDescription={versoDescription}
+            frameClass="w-full max-w-[290px]"
+            className="w-full"
+            showCaption
+            flipHint={t('retourner')}
+          />
+        </div>
 
-    {/* BACK */}
-    <div className="card-back absolute inset-0 bg-black flex items-center justify-center overflow-hidden">
-      <div
-        className="w-full h-full bg-no-repeat bg-center"
-        style={{
-          backgroundImage: `url('${imageVerso || imageRecto}')`,
-          backgroundSize: 'cover',
-        }}
-      />
-      <div className="absolute bottom-0 left-0 right-0 bg-black/70 backdrop-blur-md p-2 border-t border-amber-500/20 text-left">
-        <p className="text-[10px] text-amber-400 uppercase font-bold">
-          {versoLabel || t('verso_label')}
-        </p>
-        <p className="text-xs text-white">
-          {versoDescription || t('verso_desc_default')}
-        </p>
-      </div>
-    </div>
-  </div>
-</div>
-        <p className="text-[10px] text-center text-gray-400 mb-4 italic">
+        <p className="text-[10px] text-center text-gray-400 mt-3 mb-4 italic">
           {t('survolez')}
         </p>
       </div>
 
-      <div className="space-y-4">
-        <Countdown expiresAt={expiresAt} onExpire={() => setExpired(true)} />
-        <button className="w-full py-3 rounded-xl font-semibold text-xs tracking-wider uppercase bg-gold-btn text-black shadow-lg hover:brightness-110 transition-all flex items-center justify-center gap-2">
+      <div className="space-y-3">
+        {/* Horloge affichée uniquement si activée depuis l'admin */}
+        {countdownEnd && <Countdown expiresAt={countdownEnd} onExpire={() => setExpired(true)} />}
+        <Link
+          href={`/${locale}/commande/${id}`}
+          className="w-full py-3 rounded-xl font-semibold text-xs tracking-wider uppercase bg-gold-btn text-black shadow-lg hover:brightness-110 transition-all flex items-center justify-center gap-2"
+        >
           <ShoppingBag className="w-4 h-4" /> {t('acquerir')} — {format(prix, (devise as CurrencyCode) || 'EUR')}
-        </button>
+        </Link>
       </div>
     </div>
   )

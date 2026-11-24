@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react'
 import { Suspense } from 'react'
 import { getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
+import { isCountdownExpired } from '@/lib/types'
 import StarCard from '@/components/StarCard'
 import SeasonCard from '@/components/SeasonCard'
 import SpecialiteCard from '@/components/SpecialiteCard'
@@ -19,6 +20,8 @@ type Carnet = {
   image_verso: string | null
   is_star: boolean
   expires_at: string | null
+  has_countdown: boolean
+  countdown_end_date: string | null
   saison: string | null
   ville: string | null
   reliure: string | null
@@ -51,7 +54,8 @@ export default async function HomePage({
 
   const list = (allCarnets || []) as Carnet[]
 
-  const stars = list.filter((c) => c.is_star)
+  // Les éditions limitées expirées sont masquées côté serveur également.
+  const stars = list.filter((c) => c.is_star && !isCountdownExpired(c))
 
   const saisonsAvant = list.filter((c) => c.en_avant_saison && !c.is_star).slice(0, 4)
   const specialitesAvant = list.filter((c) => c.en_avant_specialite && !c.is_star).slice(0, 4)
@@ -100,11 +104,14 @@ export default async function HomePage({
       c ? (
         <StarCard
           key={c.id}
+          id={c.id}
           titre={c.titre}
           prix={c.prix}
           imageRecto={c.image_recto}
           imageVerso={c.image_verso}
           expiresAt={c.expires_at}
+          hasCountdown={c.has_countdown}
+          countdownEndDate={c.countdown_end_date}
           numero={c.numero_edition || String(i + 1).padStart(3, '0')}
           stock={c.stock}
           rectoLabel={c.recto_label}
@@ -178,17 +185,6 @@ export default async function HomePage({
           </div>
         </div>
       )}
-
-      <div className="pt-12 flex justify-center">
-        <Link
-          href={`/${locale}/catalogue`}
-          className="group relative inline-flex items-center gap-3 px-10 py-5 rounded-full bg-gold-btn text-black font-cinzel text-lg sm:text-xl font-bold tracking-widest uppercase shadow-2xl gold-glow hover:scale-105 hover:brightness-110 transition-all duration-300"
-        >
-          <span className="text-2xl group-hover:rotate-12 transition-transform">✨</span>
-          {t('univers_carnets')}
-          <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-        </Link>
-      </div>
     </div>
   )
 }

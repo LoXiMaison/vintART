@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { useCurrency, CurrencyCode } from '@/lib/currency/CurrencyContext'
+import A5CardVisual from '@/components/A5CardVisual'
+import { sourceOf } from '@/lib/types'
 
 type Carnet = {
   id: string
@@ -105,6 +107,18 @@ export default function CataloguePage() {
 
   const seasonLabel = (s: string) => (SAISON_KEYS[s] ? t(SAISON_KEYS[s]) : s)
 
+  const sourceLabel = (s: string) => {
+    if (s === 'saison') return t('source_saison')
+    if (s === 'specialite') return t('source_specialite')
+    return t('source_catalogue')
+  }
+
+  const sourceBadgeClass = (s: string) => {
+    if (s === 'saison') return 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/30'
+    if (s === 'specialite') return 'bg-sky-500/10 text-sky-300 border border-sky-500/30'
+    return 'bg-amber-500/10 text-amber-300 border border-amber-500/30'
+  }
+
   const filtered = carnets.filter((c) => {
     const matchSaison = saison === 'Toutes' || c.saison === saison
     const matchSpecialite = specialite === 'Toutes' || c.specialite === specialite
@@ -148,94 +162,51 @@ export default function CataloguePage() {
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filtered.map((c) => (
-          <div
-            key={c.id}
-            className="rounded-2xl bg-gradient-to-b from-gray-900 to-black p-4 border border-white/10 hover:border-amber-500/40 transition-all flex flex-col justify-between"
-          >
-            <div>
-              {/* FLIP CARD A5 + VELOURS */}
-              <div className="mb-4 flex items-center justify-center">
-                <div className="card-flip aspect-[148/210] h-64 cursor-pointer">
-                  <div className="card-inner relative w-full h-full">
-                    {/* FRONT */}
-                    <div
-                      className="card-front absolute inset-0 rounded-lg overflow-hidden relative"
-                      style={{
-                        background:
-                          'radial-gradient(ellipse at center, #1f0808 0%, #0d0303 70%, #050101 100%)',
-                        boxShadow:
-                          'inset 0 0 40px rgba(0,0,0,0.8), inset 0 1px 0 rgba(212,175,55,0.1)',
-                      }}
-                    >
-                      <div
-                        className="absolute inset-0 pointer-events-none opacity-40"
-                        style={{
-                          background:
-                            'radial-gradient(ellipse at 50% 0%, rgba(212,175,55,0.12) 0%, transparent 60%)',
-                        }}
-                      />
-                      <div
-                        className="relative w-full h-full bg-no-repeat bg-center z-10"
-                        style={{
-                          backgroundImage: `url('${c.image_recto}')`,
-                          backgroundSize: 'cover',
-                        }}
-                      />
-                    </div>
-
-                    {/* BACK */}
-                    {c.image_verso && (
-                      <div
-                        className="card-back absolute inset-0 rounded-lg overflow-hidden relative"
-                        style={{
-                          background:
-                            'radial-gradient(ellipse at center, #1f0808 0%, #0d0303 70%, #050101 100%)',
-                          boxShadow:
-                            'inset 0 0 40px rgba(0,0,0,0.8), inset 0 1px 0 rgba(212,175,55,0.1)',
-                        }}
-                      >
-                        <div
-                          className="absolute inset-0 pointer-events-none opacity-40"
-                          style={{
-                            background:
-                              'radial-gradient(ellipse at 50% 0%, rgba(212,175,55,0.12) 0%, transparent 60%)',
-                          }}
-                        />
-                        <div
-                          className="relative w-full h-full bg-no-repeat bg-center z-10"
-                          style={{
-                            backgroundImage: `url('${c.image_verso}')`,
-                            backgroundSize: 'cover',
-                          }}
-                        />
-                      </div>
-                    )}
-                  </div>
+        {filtered.map((c) => {
+          const src = sourceOf(c)
+          return (
+            <div
+              key={c.id}
+              className="rounded-2xl bg-gradient-to-b from-gray-900 to-black p-4 gold-border hover:border-amber-500/50 hover:gold-glow transition-all flex flex-col justify-between"
+            >
+              <div>
+                {/* VISUEL A5 + FLIP RECTO/VERSO */}
+                <div className="mb-4 flex items-center justify-center">
+                  <A5CardVisual
+                    recto={c.image_recto}
+                    verso={c.image_verso}
+                    frameClass="h-64"
+                    flipHint={t('retourner')}
+                  />
                 </div>
-              </div>
 
-              <span className="text-[9px] uppercase tracking-widest text-amber-400 font-bold">
-                {[c.specialite, c.saison ? seasonLabel(c.saison) : null, c.ville]
-                  .filter(Boolean)
-                  .join(' • ')}
-              </span>
-              <h3 className="font-cinzel text-lg font-bold text-white">{c.titre}</h3>
-              <p className="text-xs text-gray-400 mt-2 line-clamp-2">{c.description}</p>
+                <span className="text-[9px] uppercase tracking-widest text-amber-400 font-bold">
+                  {[c.specialite, c.saison ? seasonLabel(c.saison) : null, c.ville]
+                    .filter(Boolean)
+                    .join(' • ')}
+                </span>
+                <div className="mt-1.5">
+                  <span className={`inline-block px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${sourceBadgeClass(src)}`}>
+                    {sourceLabel(src)}
+                  </span>
+                </div>
+                <h3 className="font-cinzel text-lg font-bold text-white mt-1.5">{c.titre}</h3>
+                <p className="text-xs text-gray-400 mt-2 line-clamp-2">{c.description}</p>
+              </div>
+              <div className="mt-6 flex justify-between items-center pt-4 border-t border-white/5">
+                <span className="text-sm font-bold text-white">
+                  {format(c.prix, (c.devise as CurrencyCode) || 'EUR')}
+                </span>
+                <Link
+                  href={`/${locale}/commande/${c.id}`}
+                  className="px-4 py-2 rounded-lg bg-white/10 hover:bg-amber-500 hover:text-black text-xs font-semibold transition-all"
+                >
+                  {t('commander')}
+                </Link>
+              </div>
             </div>
-            <div className="mt-6 flex justify-between items-center pt-4 border-t border-white/5">
-              <span className="text-sm font-bold text-white">
-                {format(c.prix, (c.devise as CurrencyCode) || 'EUR')}
-              </span>
-              <Link
-                href={`/${locale}/commande/${c.id}`}
-                className="px-4 py-2 rounded-lg bg-white/10 hover:bg-amber-500 hover:text-black text-xs font-semibold transition-all"
-              >
-                {t('commander')}
-              </Link>
-            </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
 
       {!loading && filtered.length === 0 && (

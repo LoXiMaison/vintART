@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { Hourglass } from 'lucide-react'
 
 type CountdownProps = {
   expiresAt: string | null
@@ -53,40 +54,38 @@ export default function Countdown({ expiresAt, onExpire }: CountdownProps) {
     }, 1000)
 
     return () => clearInterval(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [expiresAt])
+
+  // Horloge masquée si aucune fin d'édition n'est configurée.
+  if (!expiresAt) return null
 
   const pad = (n: number) => String(n).padStart(2, '0')
 
+  const units: { value: number; label: string }[] = [
+    { value: timeLeft.days, label: t('jours') },
+    { value: timeLeft.hours, label: t('heures') },
+    { value: timeLeft.minutes, label: t('min') },
+    { value: timeLeft.seconds, label: t('sec') },
+  ]
+
   return (
-    <div className="bg-black/60 rounded-xl p-3 border border-white/5 text-center">
-      <p className="text-[10px] uppercase tracking-widest text-gray-400 mb-1">
+    <div className="countdown-premium rounded-xl p-3 text-center">
+      <p className="text-[9px] uppercase tracking-[0.25em] text-amber-300/80 mb-2 flex items-center justify-center gap-1.5">
+        <Hourglass className="w-3 h-3" />
         {t('disparition')}
       </p>
-      <div className="grid grid-cols-4 gap-1 text-center font-mono">
-        <div className="bg-white/5 rounded p-1">
-          <span className="block text-base font-bold text-amber-300">
-            {mounted ? pad(timeLeft.days) : '--'}
-          </span>
-          <span className="text-[8px] text-gray-400 uppercase">{t('jours')}</span>
-        </div>
-        <div className="bg-white/5 rounded p-1">
-          <span className="block text-base font-bold text-amber-300">
-            {mounted ? pad(timeLeft.hours) : '--'}
-          </span>
-          <span className="text-[8px] text-gray-400 uppercase">{t('heures')}</span>
-        </div>
-        <div className="bg-white/5 rounded p-1">
-          <span className="block text-base font-bold text-amber-300">
-            {mounted ? pad(timeLeft.minutes) : '--'}
-          </span>
-          <span className="text-[8px] text-gray-400 uppercase">{t('min')}</span>
-        </div>
-        <div className="bg-white/5 rounded p-1">
-          <span className="block text-base font-bold text-amber-300">
-            {mounted ? pad(timeLeft.seconds) : '--'}
-          </span>
-          <span className="text-[8px] text-gray-400 uppercase">{t('sec')}</span>
-        </div>
+      <div className="grid grid-cols-4 gap-1.5">
+        {units.map((u) => (
+          <div key={u.label} className="bg-black/50 rounded-lg px-1 py-2 border border-amber-500/10">
+            <span className="countdown-unit block text-lg sm:text-xl font-bold leading-none">
+              {mounted ? pad(u.value) : '--'}
+            </span>
+            <span className="block text-[8px] text-gray-500 uppercase tracking-widest mt-1">
+              {u.label}
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   )
