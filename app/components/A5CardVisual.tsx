@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { RotateCw } from 'lucide-react'
 
 type A5CardVisualProps = {
   /** URL image Recto (couverture). */
@@ -17,14 +16,13 @@ type A5CardVisualProps = {
   frameClass?: string
   /** Masque/affiche les légendes bas de carte (recto/verso). */
   showCaption?: boolean
-  /** Libellé du bouton tactile de retournement. */
-  flipHint?: string
   className?: string
 }
 
 /**
  * Conteneur visuel commun au format A5 (148:210) avec flip 3D Recto/Verso,
  * ombre "carnet posé" et retournement tactile accessible.
+ * Le flip se déclenche naturellement au survol / toucher, sans bouton ni texte.
  */
 export default function A5CardVisual({
   recto,
@@ -35,7 +33,6 @@ export default function A5CardVisual({
   versoDescription,
   frameClass = 'h-64',
   showCaption = false,
-  flipHint,
   className = '',
 }: A5CardVisualProps) {
   const [flipped, setFlipped] = useState(false)
@@ -58,7 +55,7 @@ export default function A5CardVisual({
         }}
         role="button"
         tabIndex={0}
-        aria-label={flipHint || 'Retourner la carte (recto / verso)'}
+        aria-label="Voir le verso de la carte"
         aria-pressed={flipped}
       >
         <div className="card-inner relative w-full h-full">
@@ -124,17 +121,7 @@ export default function A5CardVisual({
           </div>
         </div>
       </div>
-
-      {hasVerso && (
-        <button
-          type="button"
-          onClick={toggle}
-          className="flip-hint-btn inline-flex items-center gap-1.5 rounded-full bg-white/5 border border-amber-500/25 text-amber-300/90 hover:bg-amber-500/15 hover:text-amber-200 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider"
-        >
-          <RotateCw className={`w-3 h-3 ${flipped ? 'rotate-180' : ''} transition-transform`} />
-          {flipHint || 'Retourner'}
-        </button>
-      )}
     </div>
   )
 }
+

@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import createIntlMiddleware from 'next-intl/middleware'
+import { isSupabaseConfigured, supabaseUrl, supabaseAnonKey } from '@/lib/supabase/config'
 
 const intlMiddleware = createIntlMiddleware({
   locales: ['fr', 'en'],
@@ -12,10 +13,14 @@ export async function proxy(request: NextRequest) {
   // 1. Applique la logique i18n (redirige / → /fr, gère les préfixes)
   const intlResponse = intlMiddleware(request)
 
-  // 2. Auth Supabase
+  // 2. Auth Supabase — ignorée proprement si les clés ne sont pas renseignées.
+  if (!isSupabaseConfigured()) {
+    return intlResponse
+  }
+
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    supabaseUrl(),
+    supabaseAnonKey(),
     {
       cookies: {
         getAll() {

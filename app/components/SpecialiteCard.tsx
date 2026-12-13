@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useLocale, useTranslations } from 'next-intl'
+import { useLocale } from 'next-intl'
 import { useCurrency, CurrencyCode } from '@/lib/currency/CurrencyContext'
 import A5CardVisual from './A5CardVisual'
 
@@ -26,7 +26,6 @@ export default function SpecialiteCard({
 }: SpecialiteCardProps) {
   const { format } = useCurrency()
   const locale = useLocale()
-  const t = useTranslations('catalogue')
 
   return (
     <Link
@@ -38,7 +37,6 @@ export default function SpecialiteCard({
           recto={imageRecto}
           verso={imageVerso}
           frameClass="h-64"
-          flipHint={t('retourner')}
         />
       </div>
       <span className="text-[9px] uppercase tracking-widest text-amber-400 font-bold">

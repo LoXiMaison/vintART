@@ -3,31 +3,38 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
+import { useState } from 'react'
 import CurrencySwitch from './CurrencySwitch'
 import LocaleSwitch from './LocaleSwitch'
-import { Crown, User, ShieldCheck } from 'lucide-react'
+import { User, Menu, X, ShoppingBag, BookOpen, Package } from 'lucide-react'
 
 export default function Header() {
   const t = useTranslations('header')
   const pathname = usePathname()
   const locale = useLocale()
+  const [menuOpen, setMenuOpen] = useState(false)
 
   const navItems = [
     { href: `/${locale}`, label: t('accueil') },
     { href: `/${locale}/catalogue`, label: t('catalogue') },
-    { href: `/${locale}/vip`, label: t('vip'), icon: Crown },
     { href: `/${locale}/partenariat`, label: t('partenariat') },
   ]
 
+  const universeItems = [
+    { href: `/${locale}#tote-bags`, label: t('menu_tote'), icon: ShoppingBag },
+    { href: `/${locale}#carnets`, label: t('menu_carnets'), icon: BookOpen },
+    { href: `/${locale}#autres-produits`, label: t('menu_autres'), icon: Package },
+  ]
+
   return (
-    <header className="sticky top-0 z-50 bg-[#0b0c10]/90 backdrop-blur-md border-b border-amber-900/30 px-6 py-4">
-      <div className="max-w-7xl mx-auto flex justify-between items-center">
+    <header className="sticky top-0 z-50 bg-[#0b0c10]/90 backdrop-blur-md border-b border-amber-900/30 px-4 sm:px-6 py-3">
+      <div className="max-w-7xl mx-auto flex justify-between items-center gap-3">
         {/* BRAND */}
-        <Link href={`/${locale}`} className="flex items-center gap-3 cursor-pointer">
+        <Link href={`/${locale}`} className="flex items-center gap-3 cursor-pointer shrink-0">
           <div className="w-10 h-10 rounded-full border border-amber-500/40 flex items-center justify-center bg-amber-950/20 gold-glow">
             <span className="font-cinzel text-xl font-bold text-amber-400">V</span>
           </div>
-          <div>
+          <div className="hidden sm:block">
             <h1 className="font-cinzel text-lg tracking-widest text-amber-100 font-bold">
               VINT&apos;ART<span className="text-amber-500">.</span>
             </h1>
@@ -41,18 +48,16 @@ export default function Header() {
         <nav className="hidden md:flex items-center space-x-1 bg-black/40 p-1.5 rounded-full border border-white/5">
           {navItems.map((item) => {
             const active = pathname === item.href
-            const Icon = item.icon
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`px-5 py-2 rounded-full text-xs font-medium uppercase tracking-wider transition-all flex items-center gap-1.5 ${
+                className={`px-5 py-2 rounded-full text-xs font-medium uppercase tracking-wider transition-all ${
                   active
                     ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
                     : 'text-gray-400 hover:text-white border border-transparent'
                 }`}
               >
-                {Icon && <Icon className="w-3.5 h-3.5 text-amber-400" />}
                 {item.label}
               </Link>
             )
@@ -68,15 +73,56 @@ export default function Header() {
             <User className="w-4 h-4 text-amber-400" />
             <span className="hidden lg:inline">{t('cabine')}</span>
           </Link>
-          <CurrencySwitch />
+          <div className="hidden sm:block">
+            <CurrencySwitch />
+          </div>
           <LocaleSwitch />
-          <Link
-            href={`/${locale}/admin`}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-red-950/30 border border-red-500/40 text-red-400 hover:bg-red-900/40 transition-all text-xs font-semibold"
-          >
-            <ShieldCheck className="w-4 h-4" />
-            <span className="hidden lg:inline">{t('admin')}</span>
-          </Link>
+
+          {/* BOUTON CIRCULAIRE — sceau / médaillon Vint'ART (univers produits) */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label={t('menu_label')}
+              aria-expanded={menuOpen}
+              className={`w-11 h-11 rounded-full border flex items-center justify-center transition-all gold-glow ${
+                menuOpen
+                  ? 'bg-amber-500 text-black border-amber-300'
+                  : 'bg-amber-950/30 border-amber-500/50 text-amber-300 hover:bg-amber-500/15'
+              }`}
+            >
+              {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+
+            {menuOpen && (
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setMenuOpen(false)}
+                  aria-hidden="true"
+                />
+                <nav className="absolute right-0 top-full mt-3 z-50 w-64 rounded-2xl bg-[#111318]/95 backdrop-blur-md border border-amber-500/30 shadow-2xl p-2 space-y-1">
+                  <p className="px-3 pt-1 pb-1.5 text-[9px] uppercase tracking-[0.2em] text-amber-400/70 font-bold">
+                    {t('menu_title')}
+                  </p>
+                  {universeItems.map((item) => {
+                    const Icon = item.icon
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-semibold uppercase tracking-wider transition-all text-gray-300 hover:text-white hover:bg-white/5 border border-transparent"
+                      >
+                        <Icon className="w-4 h-4 text-amber-400 shrink-0" />
+                        {item.label}
+                      </Link>
+                    )
+                  })}
+                </nav>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
@@ -90,7 +136,7 @@ export default function Header() {
               href={item.href}
               className={active ? 'text-amber-400 font-semibold' : 'text-gray-400'}
             >
-              {item.label.split('. ')[1] || item.label}
+              {item.label}
             </Link>
           )
         })}
@@ -98,3 +144,4 @@ export default function Header() {
     </header>
   )
 }
+

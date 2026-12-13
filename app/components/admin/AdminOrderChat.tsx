@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js'
 import { Send, MessageSquare } from 'lucide-react'
 
 type Message = {
@@ -42,7 +43,7 @@ export default function AdminOrderChat({ orderId }: { orderId: string }) {
           table: 'order_messages',
           filter: `order_id=eq.${orderId}`,
         },
-        (payload) => {
+        (payload: RealtimePostgresChangesPayload<Record<string, unknown>>) => {
           setMessages((prev) => [...prev, payload.new as Message])
         }
       )
@@ -72,11 +73,11 @@ export default function AdminOrderChat({ orderId }: { orderId: string }) {
     })
 
     if (error) {
-  alert('Erreur : ' + error.message)
-} else {
-  setNewMessage('')
-}
-setSending(false)
+      alert('Erreur : ' + error.message)
+    } else {
+      setNewMessage('')
+    }
+    setSending(false)
   }
 
   return (

@@ -1,16 +1,22 @@
 {
   "header": {
-    "accueil": "1. Accueil",
-    "catalogue": "2. Catalogue",
-    "vip": "3. Service VIP",
-    "partenariat": "X. Partenariat",
+    "accueil": "Accueil",
+    "catalogue": "Catalogue",
+    "partenariat": "Partenariat",
     "cabine": "Ma Cabine Privée",
-    "admin": "Admin",
-    "tagline": "Éditions Limitées & Collection"
+    "tagline": "Maison d'Art & de Création Tunisienne",
+    "menu_title": "Explorer les Univers",
+    "menu_label": "Ouvrir le menu",
+    "menu_tote": "Tote Bags",
+    "menu_carnets": "Carnets",
+    "menu_autres": "Autres Produits"
   },
   "footer": {
-    "tagline": "VINT'ART — La Haute Maison du Carnet de Voyage Tunisien",
-    "copyright": "© 2026 Tous Droits Réservés. Vente Directe & Retrait Aéroport Tunis-Carthage."
+    "tagline": "VINT'ART — La culture racontée par l'art dans du matériel",
+    "copyright": "© 2026 Tous Droits Réservés. Maison d'Art & de Création Tunisienne.",
+    "contact_phone": "Téléphone",
+    "contact_whatsapp": "WhatsApp",
+    "contact_other": "Autre lien"
   },
   "accueil": {
     "hero_badge": "Éditions Éphémères Numérotées",
@@ -22,7 +28,30 @@
     "specialites_subtitle": "Des pièces uniques pour les grandes occasions.",
     "univers_carnets": "L'univers de nos carnets",
     "voir_catalogue": "Explorer la boutique complète",
-    "voir_catalogue_short": "Voir le catalogue"
+    "voir_catalogue_short": "Voir le catalogue",
+    "tote_surtitre": "Éditions Éphémères Numérotées",
+    "tote_title": "Nos Tote Bags Stars du Moment",
+    "tote_subtitle": "Des objets du quotidien tunisiens façonnés avec élégance et art, en séries limitées.",
+    "tote_vacant": "Nouveau Tote Bag en préparation. L'atelier révèlera bientôt la prochaine édition.",
+    "tote_featured_title": "Tote Bags en vedette",
+    "tote_featured_badge": "Tote Bag",
+    "autres_surtitre": "Objets Dérivés",
+    "autres_title": "Autres Produits",
+    "autres_subtitle": "Des objets d'art et de décoration qui racontent l'histoire et la culture de la Tunisie.",
+    "autres_badge": "Objet Dérivé",
+    "catalogue_surtitre": "Toute la Maison",
+    "catalogue_title": "Catalogue Unifié",
+    "catalogue_subtitle": "Carnets, Tote Bags et objets d'art réunis dans une seule collection.",
+    "testimonials_surtitre": "Parole de Collectionneurs",
+    "testimonials_title": "Nos Clients Satisfaits",
+    "testimonials_view_all": "Voir tous les témoignages",
+    "testimonials_modal_title": "Tous les témoignages",
+    "testimonials_empty": "Aucun témoignage pour l'instant.",
+    "testimonials_loading": "Chargement...",
+    "testimonials_featured_badge": "Mis en avant",
+    "partners_surtitre": "Ils nous font confiance",
+    "partners_title": "Nos Partenaires",
+    "partners_subtitle": "Maisons d'hôtes, galeries d'art et concept-stores qui partagent notre exigence."
   },
   "star_card": {
     "rarete": "Rareté",
@@ -33,7 +62,6 @@
     "sec": "Sec",
     "acquerir": "Acquérir",
     "survolez": "Survolez pour voir le recto / verso",
-    "retourner": "Retourner",
     "vacante_titre": "Nouvelle Édition en Préparation",
     "vacante_desc": "Le carnet précédent a expiré. L'atelier prépare la nouvelle pièce de collection.",
     "vacante_badge": "Bientôt Révélé",
@@ -44,7 +72,7 @@
   },
   "catalogue": {
     "title": "Showroom & Catalogue Global",
-    "subtitle": "Explorez toutes nos pièces selon la saison ou la ville.",
+    "subtitle": "Explorez toutes nos pièces : Carnets, Tote Bags & Autres Produits.",
     "filtre_saison": "Saison",
     "filtre_specialite": "Spécialité",
     "filtre_ville": "Ville",
@@ -53,14 +81,21 @@
     "aucun": "Aucune pièce ne correspond à ces filtres.",
     "chargement": "Chargement...",
     "commander": "Commander",
-    "retourner": "Retourner",
     "source_saison": "Source: Saison",
     "source_specialite": "Source: Spéciale",
     "source_catalogue": "Source: Catalogue direct",
     "saison_printemps": "Printemps",
     "saison_ete": "Été",
     "saison_automne": "Automne",
-    "saison_hiver": "Hiver"
+    "saison_hiver": "Hiver",
+    "filter_all": "Tout",
+    "filter_totebags": "Tote Bags",
+    "filter_carnets": "Carnets",
+    "filter_autres": "Autres Produits",
+    "category_carnet": "Carnet",
+    "category_totebag": "Tote Bag",
+    "category_other": "Autre Produit",
+    "voir_catalogue": "Voir le catalogue complet"
   },
   "livraison": {
     "titre": "Mode de livraison",
@@ -85,36 +120,6 @@
     "livraison_domicile_desc": "Livraison gratuite, à votre porte, dans un écrin soigné. Parce que chaque carnet mérite son arrivée.",
     "livraison_aeroport_titre": "Aéroport Tunis-Carthage",
     "livraison_aeroport_desc": "Pour nos voyageurs, votre carnet vous attend à l'arrivée, prêt à accompagner vos premiers pas en Tunisie."
-  },
-  "vip": {
-    "badge": "Sur-Mesure Exclusif",
-    "title": "Service VIP & Personalization Studio",
-    "subtitle": "Composez votre carnet unique et récupérez-le le jour de votre arrivée à l'Aéroport Tunis-Carthage.",
-    "initiales_label": "1. Vos Initiales (Gravure à la feuille d'or)",
-    "initiales_placeholder": "ex: A.K.",
-    "itineraire_label": "2. Étapes de votre Itinéraire",
-    "coordonnees_label": "4. Vos Coordonnées",
-    "nom": "Nom complet",
-    "email": "Email",
-    "telephone": "Téléphone (ex: +216 20 123 456)",
-    "apercu": "Aperçu direct de votre exemplaire",
-    "valider": "Valider la Commande VIP",
-    "success_title": "Commande VIP Confirmée",
-    "success_desc": "Votre carnet sur-mesure sera prêt à votre arrivée à l'Aéroport Tunis-Carthage.",
-    "success_numero": "Votre numéro de suivi",
-    "success_note": "Conservez ce numéro : il vous permettra d'accéder à votre Cabine Privée pour suivre la confection.",
-    "piece_vip": "PIÈCE VIP",
-    "livraison_express": "Livraison Express :",
-    "itineraire_selectionne": "Itinéraire sélectionné :",
-    "etapes_count": "{count} étape(s)",
-    "vol": "Vol",
-    "arrivee": "Arrivée",
-    "etapes": {
-      "medina": "Médina & Souks de Tunis",
-      "sidibou": "Sidi Bou Saïd & La Marsa",
-      "carthage": "Site Archéologique de Carthage",
-      "sahara": "Grand Sud & Sahara"
-    }
   },
   "commande": {
     "badge": "Finaliser votre commande",
@@ -158,7 +163,16 @@
     "chat_vous": "Vous",
     "chat_atelier": "Atelier Vint'ART",
     "chat_envoyer": "Envoyer",
-    "chat_vide": "Aucun message pour l'instant. Écrivez-nous pour toute question."
+    "chat_vide": "Aucun message pour l'instant. Écrivez-nous pour toute question.",
+    "temoignage_button": "Laisser un témoignage",
+    "temoignage_title": "Partagez votre expérience",
+    "temoignage_photo": "Votre photo / avatar",
+    "temoignage_upload": "Choisir une photo",
+    "temoignage_uploading": "Envoi...",
+    "temoignage_placeholder": "Racontez votre expérience avec Vint'ART...",
+    "temoignage_publish": "Publier",
+    "temoignage_success": "Merci ! Votre témoignage a bien été enregistré.",
+    "temoignage_error": "Une erreur est survenue. Veuillez réessayer."
   },
   "partenariat": {
     "badge": "Espace Marques & Hôtels",
@@ -174,7 +188,7 @@
     "envoyer": "Envoyer la Demande Partenaire",
     "envoi": "Envoi en cours...",
     "success_title": "Demande envoyée",
-    "success_desc": "Merci pour votre intérêt. Notre équipe B2B vous recontactera sous 48h.",
+    "success_desc": "Merci pour votre intérêt. Notre équipe B2B vous recontactera sous 24h.",
     "types": {
       "depot": "Dépôt-Vente Boutique",
       "edition": "Édition Spéciale Marque",

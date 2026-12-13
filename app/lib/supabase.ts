@@ -1,6 +1,8 @@
 import { createClient } from '@supabase/supabase-js'
+import { isSupabaseConfigured, supabaseUrl, supabaseAnonKey } from './supabase/config'
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+// Client legacy conservé pour compatibilité. Retourne null si les clés
+// Supabase ne sont pas encore renseignées (aucun crash au chargement).
+export const supabase = isSupabaseConfigured()
+  ? createClient(supabaseUrl(), supabaseAnonKey())
+  : null

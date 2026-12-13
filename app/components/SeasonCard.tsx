@@ -48,7 +48,6 @@ export default function SeasonCard({
           recto={imageRecto}
           verso={imageVerso}
           frameClass="h-64"
-          flipHint={t('retourner')}
         />
       </div>
       <span className="text-[9px] uppercase tracking-widest text-amber-400 font-bold">

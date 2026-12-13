@@ -1,12 +1,19 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import { isSupabaseConfigured, supabaseUrl, supabaseAnonKey } from './config'
+import { createFallbackClient } from './fallback'
 
 export async function createClient() {
+  if (!isSupabaseConfigured()) {
+    // Fallback fluide : l'application fonctionne sans Supabase renseigné.
+    return createFallbackClient()
+  }
+
   const cookieStore = await cookies()
 
   return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    supabaseUrl(),
+    supabaseAnonKey(),
     {
       cookies: {
         getAll() {

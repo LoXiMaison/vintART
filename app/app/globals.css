@@ -125,11 +125,6 @@ body {
   outline-offset: 4px;
 }
 
-/* Petit bouton retourner (apparaît au survol / toujours visible sur tactile) */
-.flip-hint-btn {
-  transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
 /* ============================================
    HORLOGE PREMIUM (compte à rebours édité)
    ============================================ */

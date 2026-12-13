@@ -2,8 +2,9 @@
 
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js'
 import { useLocale, useTranslations } from 'next-intl'
-import { useCurrency, CurrencyCode } from '@/lib/currency/CurrencyContext'
+import { useCurrency } from '@/lib/currency/CurrencyContext'
 import {
   Package,
   MessageSquare,
@@ -13,6 +14,10 @@ import {
   Scissors,
   Plane,
   Truck,
+  Star,
+  X,
+  Camera,
+  Loader2,
 } from 'lucide-react'
 
 type Order = {
@@ -52,6 +57,13 @@ export default function CompteDashboard({
   const [sending, setSending] = useState(false)
   const chatRef = useRef<HTMLDivElement>(null)
 
+  // Témoignage client
+  const [temoignageOpen, setTemoignageOpen] = useState(false)
+  const [temoignageText, setTemoignageText] = useState('')
+  const [temoignageAvatar, setTemoignageAvatar] = useState<string | null>(null)
+  const [temoignageUploading, setTemoignageUploading] = useState(false)
+  const [temoignageSubmitting, setTemoignageSubmitting] = useState(false)
+
   const currentStep =
     order.statut === 'Prêt Aéroport' ? 2 : order.statut === 'En confection' ? 1 : 0
 
@@ -89,7 +101,7 @@ export default function CompteDashboard({
           table: 'order_messages',
           filter: `order_id=eq.${order.id}`,
         },
-        (payload) => {
+        (payload: RealtimePostgresChangesPayload<Record<string, unknown>>) => {
           setMessages((prev) => [...prev, payload.new as Message])
         }
       )
@@ -122,6 +134,47 @@ export default function CompteDashboard({
     setSending(false)
   }
 
+  async function handleAvatarUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setTemoignageUploading(true)
+    const supabase = createClient()
+    const ext = file.name.split('.').pop()
+    const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+    const { error } = await supabase.storage
+      .from('avatars')
+      .upload(fileName, file, { cacheControl: '3600', upsert: false })
+    if (error) {
+      alert(t('temoignage_error'))
+      setTemoignageUploading(false)
+      return
+    }
+    const { data } = supabase.storage.from('avatars').getPublicUrl(fileName)
+    setTemoignageAvatar(data.publicUrl)
+    setTemoignageUploading(false)
+  }
+
+  async function publishTestimonial() {
+    if (!temoignageText.trim() || temoignageSubmitting) return
+    setTemoignageSubmitting(true)
+    const supabase = createClient()
+    const { error } = await supabase.from('testimonials').insert({
+      author_name: order.client_nom,
+      avatar_url: temoignageAvatar,
+      content: temoignageText.trim(),
+      is_featured: false,
+    })
+    setTemoignageSubmitting(false)
+    if (error) {
+      alert(t('temoignage_error'))
+      return
+    }
+    setTemoignageOpen(false)
+    setTemoignageText('')
+    setTemoignageAvatar(null)
+    alert(t('temoignage_success'))
+  }
+
   return (
     <div className="max-w-4xl mx-auto p-6 sm:p-8 py-12 space-y-6">
       <div className="bg-gradient-to-b from-gray-900 to-black p-6 rounded-2xl border border-white/10">
@@ -137,12 +190,20 @@ export default function CompteDashboard({
               <p className="text-xs text-gray-400 font-mono">{order.numero_suivi}</p>
             </div>
           </div>
-          <button
-            onClick={onLogout}
-            className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-gray-300 text-[11px] hover:bg-white/10 flex items-center gap-1.5"
-          >
-            <LogOut className="w-3.5 h-3.5" /> {t('deconnexion')}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setTemoignageOpen(true)}
+              className="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-semibold hover:bg-amber-500/30 flex items-center gap-1.5"
+            >
+              <Star className="w-3.5 h-3.5" /> {t('temoignage_button')}
+            </button>
+            <button
+              onClick={onLogout}
+              className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-gray-300 text-[11px] hover:bg-white/10 flex items-center gap-1.5"
+            >
+              <LogOut className="w-3.5 h-3.5" /> {t('deconnexion')}
+            </button>
+          </div>
         </div>
 
         <div className="mt-6 space-y-4">
@@ -256,6 +317,59 @@ export default function CompteDashboard({
           </button>
         </form>
       </div>
+
+      {/* MODALE TÉMOIGNAGE */}
+      {temoignageOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setTemoignageOpen(false)} aria-hidden="true" />
+          <div className="relative bg-[#111318] border border-amber-500/30 rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
+            <div className="flex justify-between items-center">
+              <h3 className="font-cinzel text-lg font-bold text-white">{t('temoignage_title')}</h3>
+              <button onClick={() => setTemoignageOpen(false)} className="w-9 h-9 rounded-full bg-white/5 border border-white/10 text-gray-400 hover:text-white flex items-center justify-center" aria-label="Fermer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-[10px] text-gray-400 mb-1.5">{t('temoignage_photo')}</label>
+              <div className="flex items-center gap-3">
+                {temoignageAvatar ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={temoignageAvatar} alt="Avatar" className="w-12 h-12 rounded-full object-cover border border-amber-500/40" />
+                ) : (
+                  <div className="w-12 h-12 rounded-full bg-amber-500/15 border border-amber-500/40 flex items-center justify-center">
+                    <Camera className="w-5 h-5 text-amber-400" />
+                  </div>
+                )}
+                <label className="flex-grow cursor-pointer bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-2 text-[11px] text-gray-300 flex items-center justify-center gap-2">
+                  {temoignageUploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
+                  {temoignageUploading ? t('temoignage_uploading') : t('temoignage_upload')}
+                  <input type="file" accept="image/*" onChange={handleAvatarUpload} disabled={temoignageUploading} className="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[10px] text-gray-400 mb-1.5">{t('temoignage_placeholder')}</label>
+              <textarea
+                rows={4}
+                value={temoignageText}
+                onChange={(e) => setTemoignageText(e.target.value)}
+                className="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400 resize-none"
+                placeholder={t('temoignage_placeholder')}
+              />
+            </div>
+
+            <button
+              onClick={publishTestimonial}
+              disabled={temoignageSubmitting || !temoignageText.trim()}
+              className="w-full py-3 rounded-xl font-semibold text-xs tracking-wider uppercase bg-gold-btn text-black shadow-lg hover:brightness-110 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+            >
+              {temoignageSubmitting ? '...' : t('temoignage_publish')}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

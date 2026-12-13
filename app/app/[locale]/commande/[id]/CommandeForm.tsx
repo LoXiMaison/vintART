@@ -17,12 +17,19 @@ import {
 
 type Carnet = {
   id: string
-  titre: string
-  prix: number
+  titre?: string
+  title?: string
+  subtitle?: string | null
+  prix?: number
+  price?: number
   devise: string | null
-  image_recto: string
-  saison: string | null
-  ville: string | null
+  image_recto?: string
+  recto_image_url?: string
+  saison?: string | null
+  season_name?: string | null
+  ville?: string | null
+  category?: string | null
+  source?: 'carnets' | 'products'
 }
 
 export default function CommandeForm({ carnet }: { carnet: Carnet }) {
@@ -43,6 +50,22 @@ export default function CommandeForm({ carnet }: { carnet: Carnet }) {
   const [numeroVol, setNumeroVol] = useState('')
   const [dateAtterrissage, setDateAtterrissage] = useState('')
 
+  const itemTitle = carnet.titre ?? carnet.title ?? ''
+  const itemPrice = carnet.prix ?? carnet.price ?? 0
+  const itemImage = carnet.image_recto ?? carnet.recto_image_url ?? ''
+  const itemSeason = carnet.saison ?? carnet.season_name ?? ''
+  const isFromCarnets =
+  carnet.source === 'carnets' ||
+  (carnet.source !== 'products' &&
+    !carnet.category &&
+    !carnet.subtitle &&
+    !carnet.season_name &&
+    !carnet.recto_image_url &&
+    !(carnet.image_recto ?? '').includes('/products/') &&
+    (Boolean(carnet.saison) ||
+      Boolean(carnet.ville) ||
+      (carnet.image_recto ?? '').includes('/carnets/')))
+
   function generateTrackingNumber() {
     const n = Math.floor(10000 + Math.random() * 90000)
     return `#CMD-${n}`
@@ -54,23 +77,29 @@ export default function CommandeForm({ carnet }: { carnet: Carnet }) {
     setError(null)
 
     if (livraison === 'aeroport' && (!numeroVol || !dateAtterrissage)) {
-      setError(tLiv('vol_label').replace(' *', '') + ' / ' + tLiv('date_label').replace(' *', ''))
+      setError(
+        tLiv('vol_label').replace(' *', '') +
+          ' / ' +
+          tLiv('date_label').replace(' *', '')
+      )
       setLoading(false)
       return
     }
 
     const supabase = createClient()
     const numeroSuivi = generateTrackingNumber()
-
+console.log('isFromCarnets:', isFromCarnets, 'carnet_id envoyé:', isFromCarnets ? carnet.id : null, 'product_id envoyé:', isFromCarnets ? null : carnet.id)
+console.log('objet carnet reçu:', carnet)
     const { error } = await supabase.from('orders').insert({
       numero_suivi: numeroSuivi,
       client_nom: nom,
       client_email: email,
       client_phone: phone,
-      carnet_id: carnet.id,
-      carnet_titre: carnet.titre,
+      carnet_id: isFromCarnets ? carnet.id : null,
+      product_id: isFromCarnets ? null : carnet.id,
+      carnet_titre: itemTitle,
       statut: 'En confection',
-      montant_total: carnet.prix,
+      montant_total: itemPrice,
       paiement_methode: 'cod',
       livraison,
       numero_vol: livraison === 'aeroport' ? numeroVol : null,
@@ -102,7 +131,9 @@ export default function CommandeForm({ carnet }: { carnet: Carnet }) {
             <p className="text-[10px] uppercase tracking-widest text-gray-400 mb-1">
               {t('success_numero')}
             </p>
-            <p className="font-mono text-2xl font-bold text-amber-300">{success}</p>
+            <p className="font-mono text-2xl font-bold text-amber-300">
+              {success}
+            </p>
           </div>
           <p className="text-xs text-gray-500">{t('success_note')}</p>
         </div>
@@ -117,10 +148,10 @@ export default function CommandeForm({ carnet }: { carnet: Carnet }) {
           {t('badge')}
         </span>
         <h1 className="font-cinzel text-3xl sm:text-4xl font-bold text-white">
-          {carnet.titre}
+          {itemTitle}
         </h1>
         <p className="text-xs text-gray-400">
-          {carnet.saison} • {carnet.ville}
+          {[itemSeason, carnet.ville].filter(Boolean).join(' • ')}
         </p>
       </div>
 
@@ -188,7 +219,7 @@ export default function CommandeForm({ carnet }: { carnet: Carnet }) {
             <ShoppingBag className="w-4 h-4" />
             {loading
               ? '...'
-              : `${t('confirmer')} — ${format(carnet.prix, (carnet.devise as CurrencyCode) || 'EUR')}`}
+              : `${t('confirmer')} — ${format(itemPrice, (carnet.devise as CurrencyCode) || 'EUR')}`}
           </button>
         </form>
 
@@ -196,14 +227,14 @@ export default function CommandeForm({ carnet }: { carnet: Carnet }) {
           <div className="bg-gradient-to-b from-gray-900 to-black p-4 rounded-2xl border border-white/10 flex items-center gap-4">
             <div
               className="w-20 h-20 rounded-xl bg-cover bg-center border border-white/10 shrink-0"
-              style={{ backgroundImage: `url('${carnet.image_recto}')` }}
+              style={{ backgroundImage: `url('${itemImage}')` }}
             />
             <div>
               <h3 className="font-cinzel text-lg font-bold text-white">
-                {carnet.titre}
+                {itemTitle}
               </h3>
               <p className="text-sm text-amber-400 font-bold mt-1">
-                {format(carnet.prix, (carnet.devise as CurrencyCode) || 'EUR')}
+                {format(itemPrice, (carnet.devise as CurrencyCode) || 'EUR')}
               </p>
             </div>
           </div>
@@ -219,13 +250,19 @@ export default function CommandeForm({ carnet }: { carnet: Carnet }) {
               <div className="flex items-start gap-2">
                 <Truck className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
                 <p>
-                  <strong className="text-white">{tPay('livraison_domicile_titre')}</strong> — {tPay('livraison_domicile_desc')}
+                  <strong className="text-white">
+                    {tPay('livraison_domicile_titre')}
+                  </strong>{' '}
+                  — {tPay('livraison_domicile_desc')}
                 </p>
               </div>
               <div className="flex items-start gap-2">
                 <Plane className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
                 <p>
-                  <strong className="text-white">{tPay('livraison_aeroport_titre')}</strong> — {tPay('livraison_aeroport_desc')}
+                  <strong className="text-white">
+                    {tPay('livraison_aeroport_titre')}
+                  </strong>{' '}
+                  — {tPay('livraison_aeroport_desc')}
                 </p>
               </div>
             </div>
@@ -245,7 +282,9 @@ export default function CommandeForm({ carnet }: { carnet: Carnet }) {
                     {tPay('disponible')}
                   </span>
                 </div>
-                <p className="text-[10px] text-gray-400 mt-0.5">{tPay('cod_desc')}</p>
+                <p className="text-[10px] text-gray-400 mt-0.5">
+                  {tPay('cod_desc')}
+                </p>
               </div>
             </div>
 
@@ -253,12 +292,16 @@ export default function CommandeForm({ carnet }: { carnet: Carnet }) {
               <Building2 className="w-5 h-5 text-gray-500 shrink-0 mt-0.5" />
               <div className="flex-grow">
                 <div className="flex items-center gap-2">
-                  <p className="text-xs font-bold text-gray-300">{tPay('virement')}</p>
+                  <p className="text-xs font-bold text-gray-300">
+                    {tPay('virement')}
+                  </p>
                   <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold uppercase">
                     {tPay('bientot')}
                   </span>
                 </div>
-                <p className="text-[10px] text-gray-500 mt-0.5 italic">{tPay('virement_desc')}</p>
+                <p className="text-[10px] text-gray-500 mt-0.5 italic">
+                  {tPay('virement_desc')}
+                </p>
               </div>
             </div>
           </div>

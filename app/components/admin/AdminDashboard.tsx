@@ -9,6 +9,11 @@ import {
   BookOpen,
   Package,
   Handshake,
+  ShoppingBag,
+  Boxes,
+  Quote,
+  Building2,
+  Link2,
 } from 'lucide-react'
 import AdminOverview from './AdminOverview'
 import AdminStarsPanel from './AdminStarsPanel'
@@ -17,20 +22,41 @@ import AdminSpecialitesPanel from './AdminSpecialitesPanel'
 import AdminCataloguePanel from './AdminCataloguePanel'
 import AdminOrdersPanel from './AdminOrdersPanel'
 import AdminPartenariatsPanel from './AdminPartenariatsPanel'
+import AdminProductsSpace from './AdminProductsSpace'
+import AdminTestimonialsPanel from './AdminTestimonialsPanel'
+import AdminPartnersPanel from './AdminPartnersPanel'
+import AdminSettingsPanel from './AdminSettingsPanel'
 
-type Tab = 'overview' | 'stars' | 'saisons' | 'specialites' | 'catalogue' | 'commandes' | 'partenariats'
+type Tab =
+  | 'overview'
+  | 'stars'
+  | 'saisons'
+  | 'specialites'
+  | 'catalogue'
+  | 'totebags'
+  | 'autres'
+  | 'temoignages'
+  | 'partenaires'
+  | 'commandes'
+  | 'partenariats'
+  | 'footer'
 
 const NAV: { key: Tab; label: string; icon: typeof Star; group: string }[] = [
-  { key: 'overview', label: 'Vue d\'ensemble', icon: LayoutDashboard, group: 'Pilotage' },
-  { key: 'stars', label: 'Cartes Stars', icon: Star, group: 'Espaces de création' },
-  { key: 'saisons', label: 'Éditions Saisons', icon: Sun, group: 'Espaces de création' },
-  { key: 'specialites', label: 'Éditions Spéciales', icon: Sparkles, group: 'Espaces de création' },
-  { key: 'catalogue', label: 'Catalogue Général', icon: BookOpen, group: 'Espaces de création' },
+  { key: 'overview', label: "Vue d'ensemble", icon: LayoutDashboard, group: 'Pilotage' },
+  { key: 'stars', label: 'Cartes Stars Carnets', icon: Star, group: 'Carnets' },
+  { key: 'saisons', label: 'Éditions Saisons', icon: Sun, group: 'Carnets' },
+  { key: 'specialites', label: 'Éditions Spéciales', icon: Sparkles, group: 'Carnets' },
+  { key: 'catalogue', label: 'Catalogue Carnets', icon: BookOpen, group: 'Carnets' },
+  { key: 'totebags', label: 'Tote Bags', icon: ShoppingBag, group: 'Produits' },
+  { key: 'autres', label: 'Autres Produits', icon: Boxes, group: 'Produits' },
+  { key: 'temoignages', label: 'Témoignages', icon: Quote, group: 'Social Proof' },
+  { key: 'partenaires', label: 'Partenaires', icon: Building2, group: 'Social Proof' },
   { key: 'commandes', label: 'Commandes', icon: Package, group: 'Opérations' },
-  { key: 'partenariats', label: 'Partenariats', icon: Handshake, group: 'Opérations' },
+  { key: 'partenariats', label: 'Demandes Partenariat', icon: Handshake, group: 'Opérations' },
+  { key: 'footer', label: 'Liens du Footer', icon: Link2, group: 'Réglages' },
 ]
 
-const GROUPS = ['Pilotage', 'Espaces de création', 'Opérations']
+const GROUPS = ['Pilotage', 'Carnets', 'Produits', 'Social Proof', 'Opérations', 'Réglages']
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState<Tab>('overview')
@@ -77,9 +103,15 @@ export default function AdminDashboard() {
         {tab === 'saisons' && <AdminSaisonsPanel />}
         {tab === 'specialites' && <AdminSpecialitesPanel />}
         {tab === 'catalogue' && <AdminCataloguePanel />}
+        {tab === 'totebags' && <AdminProductsSpace category="totebag" />}
+        {tab === 'autres' && <AdminProductsSpace category="other" />}
+        {tab === 'temoignages' && <AdminTestimonialsPanel />}
+        {tab === 'partenaires' && <AdminPartnersPanel />}
         {tab === 'commandes' && <AdminOrdersPanel />}
         {tab === 'partenariats' && <AdminPartenariatsPanel />}
+        {tab === 'footer' && <AdminSettingsPanel />}
       </div>
     </div>
   )
 }
+

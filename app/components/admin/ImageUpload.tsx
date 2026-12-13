@@ -9,6 +9,7 @@ type ImageUploadProps = {
   currentUrl: string | null
   onUploaded: (url: string) => void
   folder?: string
+  bucket?: string
 }
 
 export default function ImageUpload({
@@ -16,6 +17,7 @@ export default function ImageUpload({
   currentUrl,
   onUploaded,
   folder = '',
+  bucket = 'carnets',
 }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -32,7 +34,7 @@ export default function ImageUpload({
     const fileName = `${folder}${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`
 
     const { error: uploadError } = await supabase.storage
-      .from('carnets')
+      .from(bucket)
       .upload(fileName, file, { cacheControl: '3600', upsert: false })
 
     if (uploadError) {
@@ -41,7 +43,7 @@ export default function ImageUpload({
       return
     }
 
-    const { data: urlData } = supabase.storage.from('carnets').getPublicUrl(fileName)
+    const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(fileName)
     onUploaded(urlData.publicUrl)
     setUploading(false)
   }

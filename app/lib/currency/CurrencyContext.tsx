@@ -11,6 +11,12 @@ export type ExchangeRate = {
   symbol: string
 }
 
+type ExchangeRateRow = {
+  code: string
+  rate: number | string
+  symbol: string
+}
+
 type CurrencyContextType = {
   currency: CurrencyCode
   setCurrency: (c: CurrencyCode) => void
@@ -39,7 +45,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
       const { data } = await supabase.from('exchange_rates').select('*')
       if (data && data.length > 0) {
         const map = { ...DEFAULT_RATES }
-        data.forEach((r) => {
+        ;(data as ExchangeRateRow[]).forEach((r) => {
           if (r.code === 'EUR' || r.code === 'USD' || r.code === 'TND') {
             map[r.code as CurrencyCode] = {
               code: r.code as CurrencyCode,

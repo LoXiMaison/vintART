@@ -1,16 +1,22 @@
 {
   "header": {
-    "accueil": "1. Home",
-    "catalogue": "2. Catalogue",
-    "vip": "3. VIP Service",
-    "partenariat": "X. Partnership",
+    "accueil": "Home",
+    "catalogue": "Catalogue",
+    "partenariat": "Partnership",
     "cabine": "My Private Cabin",
-    "admin": "Admin",
-    "tagline": "Limited Editions & Collection"
+    "tagline": "Tunisian Art & Creation House",
+    "menu_title": "Explore the Universes",
+    "menu_label": "Open menu",
+    "menu_tote": "Tote Bags",
+    "menu_carnets": "Journals",
+    "menu_autres": "Other Products"
   },
   "footer": {
-    "tagline": "VINT'ART — The High House of Tunisian Travel Journals",
-    "copyright": "© 2026 All Rights Reserved. Direct Sale & Tunis-Carthage Airport Pickup."
+    "tagline": "VINT'ART — Culture told through art, in crafted objects",
+    "copyright": "© 2026 All Rights Reserved. Tunisian Art & Creation House.",
+    "contact_phone": "Phone",
+    "contact_whatsapp": "WhatsApp",
+    "contact_other": "Other link"
   },
   "accueil": {
     "hero_badge": "Numbered Ephemeral Editions",
@@ -22,7 +28,30 @@
     "specialites_subtitle": "Unique pieces for the great occasions.",
     "univers_carnets": "The universe of our journals",
     "voir_catalogue": "Explore the full boutique",
-    "voir_catalogue_short": "See catalogue"
+    "voir_catalogue_short": "See catalogue",
+    "tote_surtitre": "Numbered Ephemeral Editions",
+    "tote_title": "Our Star Tote Bags of the Moment",
+    "tote_subtitle": "Everyday Tunisian objects crafted with elegance and art, in limited series.",
+    "tote_vacant": "A new Tote Bag is being prepared. The workshop will soon reveal the next edition.",
+    "tote_featured_title": "Featured Tote Bags",
+    "tote_featured_badge": "Tote Bag",
+    "autres_surtitre": "Derived Objects",
+    "autres_title": "Other Products",
+    "autres_subtitle": "Art and decoration objects that tell the story and culture of Tunisia.",
+    "autres_badge": "Derived Object",
+    "catalogue_surtitre": "The Whole House",
+    "catalogue_title": "Unified Catalogue",
+    "catalogue_subtitle": "Journals, Tote Bags and art objects gathered in one collection.",
+    "testimonials_surtitre": "Collectors' Word",
+    "testimonials_title": "Our Happy Clients",
+    "testimonials_view_all": "See all testimonials",
+    "testimonials_modal_title": "All testimonials",
+    "testimonials_empty": "No testimonials yet.",
+    "testimonials_loading": "Loading...",
+    "testimonials_featured_badge": "Featured",
+    "partners_surtitre": "They trust us",
+    "partners_title": "Our Partners",
+    "partners_subtitle": "Guesthouses, art galleries and concept stores that share our standards."
   },
   "star_card": {
     "rarete": "Rarity",
@@ -33,7 +62,6 @@
     "sec": "Sec",
     "acquerir": "Acquire",
     "survolez": "Hover to see front / back",
-    "retourner": "Flip",
     "vacante_titre": "New Edition in Preparation",
     "vacante_desc": "The previous journal has expired. The workshop is preparing the next collectible piece.",
     "vacante_badge": "Coming Soon",
@@ -44,7 +72,7 @@
   },
   "catalogue": {
     "title": "Showroom & Global Catalogue",
-    "subtitle": "Explore all our pieces by season or city.",
+    "subtitle": "Explore all our pieces: Journals, Tote Bags & Other Products.",
     "filtre_saison": "Season",
     "filtre_specialite": "Specialty",
     "filtre_ville": "City",
@@ -53,14 +81,21 @@
     "aucun": "No piece matches these filters.",
     "chargement": "Loading...",
     "commander": "Order",
-    "retourner": "Flip",
     "source_saison": "Source: Season",
     "source_specialite": "Source: Special",
     "source_catalogue": "Source: Direct Catalogue",
     "saison_printemps": "Spring",
     "saison_ete": "Summer",
     "saison_automne": "Autumn",
-    "saison_hiver": "Winter"
+    "saison_hiver": "Winter",
+    "filter_all": "All",
+    "filter_totebags": "Tote Bags",
+    "filter_carnets": "Journals",
+    "filter_autres": "Other Products",
+    "category_carnet": "Journal",
+    "category_totebag": "Tote Bag",
+    "category_other": "Other Product",
+    "voir_catalogue": "See full catalogue"
   },
   "livraison": {
     "titre": "Delivery method",
@@ -85,36 +120,6 @@
     "livraison_domicile_desc": "Free delivery to your door, in a careful case. Because every journal deserves its arrival.",
     "livraison_aeroport_titre": "Tunis-Carthage Airport",
     "livraison_aeroport_desc": "For our travelers, your journal awaits on arrival, ready to accompany your first steps in Tunisia."
-  },
-  "vip": {
-    "badge": "Exclusive Custom",
-    "title": "VIP Service & Personalization Studio",
-    "subtitle": "Compose your unique journal and pick it up on arrival at Tunis-Carthage Airport.",
-    "initiales_label": "1. Your Initials (Gold leaf engraving)",
-    "initiales_placeholder": "e.g. A.K.",
-    "itineraire_label": "2. Your Itinerary Steps",
-    "coordonnees_label": "4. Your Contact Details",
-    "nom": "Full name",
-    "email": "Email",
-    "telephone": "Phone (e.g. +216 20 123 456)",
-    "apercu": "Live preview of your copy",
-    "valider": "Confirm VIP Order",
-    "success_title": "VIP Order Confirmed",
-    "success_desc": "Your custom journal will be ready on your arrival at Tunis-Carthage Airport.",
-    "success_numero": "Your tracking number",
-    "success_note": "Keep this number: it opens your Private Cabin to track the crafting.",
-    "piece_vip": "VIP PIECE",
-    "livraison_express": "Express Delivery:",
-    "itineraire_selectionne": "Selected itinerary:",
-    "etapes_count": "{count} step(s)",
-    "vol": "Flight",
-    "arrivee": "Arrival",
-    "etapes": {
-      "medina": "Medina & Souks of Tunis",
-      "sidibou": "Sidi Bou Saïd & La Marsa",
-      "carthage": "Archaeological Site of Carthage",
-      "sahara": "Great South & Sahara"
-    }
   },
   "commande": {
     "badge": "Complete your order",
@@ -158,7 +163,16 @@
     "chat_vous": "You",
     "chat_atelier": "Vint'ART Workshop",
     "chat_envoyer": "Send",
-    "chat_vide": "No message yet. Write to us for any question."
+    "chat_vide": "No message yet. Write to us for any question.",
+    "temoignage_button": "Leave a testimonial",
+    "temoignage_title": "Share your experience",
+    "temoignage_photo": "Your photo / avatar",
+    "temoignage_upload": "Choose a photo",
+    "temoignage_uploading": "Uploading...",
+    "temoignage_placeholder": "Tell us about your experience with Vint'ART...",
+    "temoignage_publish": "Publish",
+    "temoignage_success": "Thank you! Your testimonial has been saved.",
+    "temoignage_error": "Something went wrong. Please try again."
   },
   "partenariat": {
     "badge": "Brands & Hotels Space",

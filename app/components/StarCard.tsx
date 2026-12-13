@@ -98,7 +98,6 @@ export default function StarCard({
             frameClass="w-full max-w-[290px]"
             className="w-full"
             showCaption
-            flipHint={t('retourner')}
           />
         </div>
 
