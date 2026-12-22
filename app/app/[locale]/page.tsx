@@ -60,6 +60,11 @@ type Product = {
   countdown_end_at: string | null
   created_at: string
 }
+function withVersion(url: string | null | undefined, version?: string | number | null) {
+  if (!url || !version) return url || ''
+  const sep = url.includes('?') ? '&' : '?'
+  return `${url}${sep}v=${encodeURIComponent(String(version))}`
+}
 
 export default async function HomePage({
   params,
@@ -168,8 +173,8 @@ export default async function HomePage({
                   subtitle={p.subtitle}
                   price={p.price}
                   devise={p.devise}
-                  imageRecto={p.recto_image_url}
-                  imageVerso={p.verso_image_url}
+                  imageRecto={withVersion(p.recto_image_url, p.created_at)}
+                  imageVerso={p.verso_image_url ? withVersion(p.verso_image_url, p.created_at) : null}
                   hasCountdown={p.has_countdown}
                   countdownEndAt={p.countdown_end_at}
                 />
@@ -201,8 +206,8 @@ export default async function HomePage({
                 categoryLabel={t('tote_featured_badge')}
                 price={p.price}
                 devise={p.devise}
-                imageRecto={p.recto_image_url}
-                imageVerso={p.verso_image_url}
+                imageRecto={withVersion(p.recto_image_url, p.created_at)}
+              imageVerso={p.verso_image_url ? withVersion(p.verso_image_url, p.created_at) : null}
               />
             ))}
           </div>
@@ -245,8 +250,8 @@ export default async function HomePage({
                   id={c.id}
                   titre={c.titre}
                   prix={c.prix}
-                  imageRecto={c.image_recto}
-                  imageVerso={c.image_verso}
+                  imageRecto={withVersion(c.image_recto, c.created_at)}
+imageVerso={c.image_verso ? withVersion(c.image_verso, c.created_at) : null}
                   expiresAt={c.expires_at}
                   hasCountdown={c.has_countdown}
                   countdownEndDate={c.countdown_end_date}
@@ -289,8 +294,8 @@ export default async function HomePage({
               saison={c.saison || 'Collection'}
               prix={c.prix}
               devise={c.devise}
-              imageRecto={c.image_recto}
-              imageVerso={c.image_verso}
+              imageRecto={withVersion(c.image_recto, c.created_at)}
+imageVerso={c.image_verso ? withVersion(c.image_verso, c.created_at) : null}
               ville={c.ville}
             />
           ))}
@@ -315,8 +320,8 @@ export default async function HomePage({
                 specialite={c.specialite || 'Édition Spéciale'}
                 prix={c.prix}
                 devise={c.devise}
-                imageRecto={c.image_recto}
-                imageVerso={c.image_verso}
+                imageRecto={withVersion(c.image_recto, c.created_at)}
+imageVerso={c.image_verso ? withVersion(c.image_verso, c.created_at) : null}
                 ville={c.ville}
               />
             ))}
@@ -350,8 +355,8 @@ export default async function HomePage({
               categoryLabel={t('autres_badge')}
               price={p.price}
               devise={p.devise}
-              imageRecto={p.recto_image_url}
-              imageVerso={p.verso_image_url}
+              imageRecto={withVersion(p.recto_image_url, p.created_at)}
+imageVerso={p.verso_image_url ? withVersion(p.verso_image_url, p.created_at) : null}
             />
           ))}
         </div>

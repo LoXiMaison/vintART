@@ -12,6 +12,12 @@ type ImageUploadProps = {
   bucket?: string
 }
 
+function withVersion(url: string, version?: string | number | null) {
+  if (!url || !version) return url
+  const sep = url.includes('?') ? '&' : '?'
+  return `${url}${sep}v=${encodeURIComponent(String(version))}`
+}
+
 export default function ImageUpload({
   label,
   currentUrl,
@@ -55,7 +61,7 @@ export default function ImageUpload({
         {currentUrl ? (
           <div
             className="w-14 aspect-[148/210] rounded-md bg-cover bg-center border border-amber-500/30 shrink-0"
-            style={{ backgroundImage: `url('${currentUrl}')` }}
+           style={{ backgroundImage: `url('${withVersion(currentUrl, Date.now())}')` }}
           />
         ) : (
           <div className="w-14 aspect-[148/210] rounded-md bg-white/5 border border-dashed border-white/20 shrink-0 flex items-center justify-center text-[8px] text-gray-600">

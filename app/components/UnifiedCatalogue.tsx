@@ -37,6 +37,12 @@ const CATEGORY_BADGE: Record<ProductCategory, string> = {
   other: 'bg-sky-500/10 text-sky-300 border-sky-500/30',
 }
 
+function withVersion(url: string | null | undefined, version?: string | number | null) {
+  if (!url || !version) return url || ''
+  const sep = url.includes('?') ? '&' : '?'
+  return `${url}${sep}v=${encodeURIComponent(String(version))}`
+}
+
 export default function UnifiedCatalogue({ compact = false }: { compact?: boolean }) {
   const { format } = useCurrency()
   const locale = useLocale()
@@ -110,7 +116,11 @@ export default function UnifiedCatalogue({ compact = false }: { compact?: boolea
           >
             <div>
               <div className="mb-4 flex items-center justify-center">
-                <A5CardVisual recto={c.recto} verso={c.verso} frameClass="h-64" />
+                <A5CardVisual
+  recto={withVersion(c.recto, c.created_at)}
+  verso={c.verso ? withVersion(c.verso, c.created_at) : null}
+  frameClass="h-64"
+/>
               </div>
 
               <div className="flex items-center gap-2 flex-wrap">

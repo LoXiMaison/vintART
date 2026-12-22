@@ -32,6 +32,12 @@ type Carnet = {
   source?: 'carnets' | 'products'
 }
 
+function withVersion(url: string, version?: string | number | null) {
+  if (!url || !version) return url
+  const sep = url.includes('?') ? '&' : '?'
+  return `${url}${sep}v=${encodeURIComponent(String(version))}`
+}
+
 export default function CommandeForm({ carnet }: { carnet: Carnet }) {
   const t = useTranslations('commande')
   const tLiv = useTranslations('livraison')
@@ -88,8 +94,8 @@ export default function CommandeForm({ carnet }: { carnet: Carnet }) {
 
     const supabase = createClient()
     const numeroSuivi = generateTrackingNumber()
-console.log('isFromCarnets:', isFromCarnets, 'carnet_id envoyé:', isFromCarnets ? carnet.id : null, 'product_id envoyé:', isFromCarnets ? null : carnet.id)
-console.log('objet carnet reçu:', carnet)
+    console.log('isFromCarnets:', isFromCarnets, 'carnet_id envoyé:', isFromCarnets ? carnet.id : null, 'product_id envoyé:', isFromCarnets ? null : carnet.id)
+
     const { error } = await supabase.from('orders').insert({
       numero_suivi: numeroSuivi,
       client_nom: nom,
@@ -227,7 +233,7 @@ console.log('objet carnet reçu:', carnet)
           <div className="bg-gradient-to-b from-gray-900 to-black p-4 rounded-2xl border border-white/10 flex items-center gap-4">
             <div
               className="w-20 h-20 rounded-xl bg-cover bg-center border border-white/10 shrink-0"
-              style={{ backgroundImage: `url('${itemImage}')` }}
+              style={{ backgroundImage: `url('${withVersion(itemImage, itemTitle)}')` }}
             />
             <div>
               <h3 className="font-cinzel text-lg font-bold text-white">
