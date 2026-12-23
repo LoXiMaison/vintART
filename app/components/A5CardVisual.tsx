@@ -37,6 +37,7 @@ export default function A5CardVisual({
 }: A5CardVisualProps) {
   const [flipped, setFlipped] = useState(false)
   const hasVerso = !!verso && verso !== recto
+const versoSrc = (hasVerso ? verso : recto) ?? undefined
 
   const toggle = () => {
     if (hasVerso) setFlipped((v) => !v)
@@ -102,16 +103,16 @@ export default function A5CardVisual({
                   'radial-gradient(ellipse at 50% 0%, rgba(212,175,55,0.14) 0%, transparent 60%)',
               }}
             />
-            {(hasVerso ? verso : recto) ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={hasVerso ? verso : recto}
-                alt=""
-                decoding="async"
-                draggable={false}
-                className="absolute inset-0 w-full h-full object-cover z-[1]"
-              />
-            ) : null}
+            {versoSrc ? (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img
+    src={versoSrc}
+    alt=""
+    decoding="async"
+    draggable={false}
+    className="absolute inset-0 w-full h-full object-cover z-[1]"
+  />
+) : null}
             {showCaption && (
               <div className="absolute bottom-0 left-0 right-0 bg-black/70 backdrop-blur-md p-2 border-t border-amber-500/20 text-left z-[3]">
                 <p className="text-[10px] text-amber-400 uppercase font-bold">
