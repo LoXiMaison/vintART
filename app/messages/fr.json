@@ -172,7 +172,11 @@
     "temoignage_placeholder": "Racontez votre expérience avec Vint'ART...",
     "temoignage_publish": "Publier",
     "temoignage_success": "Merci ! Votre témoignage a bien été enregistré.",
-    "temoignage_error": "Une erreur est survenue. Veuillez réessayer."
+    "temoignage_error": "Une erreur est survenue. Veuillez réessayer.",
+    "client_fidele": "Client fidèle • {count} commandes",
+    "historique_title": "Vos commandes & livraisons",
+    "livraison_valider": "LIVRAISON VALIDER",
+    "chargement": "Chargement..."
   },
   "partenariat": {
     "badge": "Espace Marques & Hôtels",

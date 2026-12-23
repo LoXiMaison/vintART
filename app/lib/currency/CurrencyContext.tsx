@@ -38,38 +38,64 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
   const [rates, setRates] = useState<Record<CurrencyCode, ExchangeRate>>(DEFAULT_RATES)
   const [loading, setLoading] = useState(true)
 
-  // Charge les taux depuis la DB
+  // Charge les taux depuis la DB (repli sûr sur DEFAULT_RATES en cas d'erreur).
   useEffect(() => {
+    let cancelled = false
+
     async function load() {
       const supabase = createClient()
-      const { data } = await supabase.from('exchange_rates').select('*')
-      if (data && data.length > 0) {
-        const map = { ...DEFAULT_RATES }
-        ;(data as ExchangeRateRow[]).forEach((r) => {
-          if (r.code === 'EUR' || r.code === 'USD' || r.code === 'TND') {
-            map[r.code as CurrencyCode] = {
-              code: r.code as CurrencyCode,
-              rate: Number(r.rate),
-              symbol: r.symbol,
+      const map = { ...DEFAULT_RATES }
+      let failed = false
+
+      try {
+        const { data, error } = await supabase.from('exchange_rates').select('*')
+        if (error) throw error
+        if (data && data.length > 0) {
+          ;(data as ExchangeRateRow[]).forEach((r) => {
+            if (r.code === 'EUR' || r.code === 'USD' || r.code === 'TND') {
+              map[r.code as CurrencyCode] = {
+                code: r.code as CurrencyCode,
+                rate: Number(r.rate),
+                symbol: r.symbol,
+              }
             }
-          }
-        })
-        setRates(map)
+          })
+        }
+      } catch {
+        // Réseau / DB indisponible : on conserve les taux par défaut.
+        failed = true
+      } finally {
+        if (!cancelled) {
+          setRates(failed ? { ...DEFAULT_RATES } : map)
+          setLoading(false)
+        }
       }
-      setLoading(false)
     }
+
     load()
 
-    // Charge la devise choisie depuis le localStorage
-    const saved = localStorage.getItem('vintart_currency') as CurrencyCode | null
-    if (saved && ['EUR', 'USD', 'TND'].includes(saved)) {
-      setCurrencyState(saved)
+    // Charge la devise choisie depuis le localStorage (protégé).
+    try {
+      const saved = localStorage.getItem('vintart_currency') as CurrencyCode | null
+      if (saved && ['EUR', 'USD', 'TND'].includes(saved)) {
+        setCurrencyState(saved)
+      }
+    } catch {
+      // localStorage indisponible : ignoré proprement.
+    }
+
+    return () => {
+      cancelled = true
     }
   }, [])
 
   function setCurrency(c: CurrencyCode) {
     setCurrencyState(c)
-    localStorage.setItem('vintart_currency', c)
+    try {
+      localStorage.setItem('vintart_currency', c)
+    } catch {
+      // localStorage indisponible : ignoré proprement.
+    }
   }
 
 function convert(amount: number, from: CurrencyCode, to: CurrencyCode): number {

@@ -20,12 +20,29 @@ export default function ComptePage() {
     setError(null)
 
     const supabase = createClient()
-    const { data, error } = await supabase
+    const numero = numeroSuivi.trim().toUpperCase()
+    const phoneNormalized = phone.replace(/\D/g, '')
+    const phoneTrimmed = phone.trim()
+
+    // Requête stricte : numéro de suivi + téléphone normalisé (nouveaux formats).
+    let { data, error } = await supabase
       .from('orders')
       .select('*')
-      .eq('numero_suivi', numeroSuivi.trim().toUpperCase())
-      .eq('client_phone', phone.trim())
+      .eq('numero_suivi', numero)
+      .eq('client_phone', phoneNormalized)
       .single()
+
+    // Rétro-compatibilité : anciennes commandes au téléphone non normalisé.
+    if ((error || !data) && phoneTrimmed !== phoneNormalized) {
+      const retry = await supabase
+        .from('orders')
+        .select('*')
+        .eq('numero_suivi', numero)
+        .eq('client_phone', phoneTrimmed)
+        .single()
+      data = retry.data
+      error = retry.error
+    }
 
     if (error || !data) {
       setError(t('erreur'))

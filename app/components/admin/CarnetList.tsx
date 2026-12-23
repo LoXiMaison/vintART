@@ -45,7 +45,7 @@ export default function CarnetList({ items, onEdit, onDelete, onToggleStar }: Ca
             <div className="flex items-center gap-3 flex-grow min-w-0">
               <div
                 className="w-11 aspect-[148/210] rounded-md bg-cover bg-center border border-white/10 shrink-0"
-                style={{ backgroundImage: `url('${withVersion(c.image_recto, c.created_at)}')` }}
+                style={{ backgroundImage: `url('${withVersion(c.image_recto, c.updated_at ?? c.created_at)}')` }}
               />
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">

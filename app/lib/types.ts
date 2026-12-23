@@ -18,6 +18,7 @@ export type Carnet = {
   reliure: string | null
   stock: number
   created_at: string
+  updated_at?: string | null
   numero_edition: string | null
   recto_label: string | null
   verso_label: string | null
@@ -83,6 +84,7 @@ export type Product = {
   has_countdown: boolean
   countdown_end_at: string | null
   created_at: string
+  updated_at?: string | null
 }
 
 export type Testimonial = {
@@ -150,6 +152,7 @@ export type CatalogItem = {
   city: string | null
   source: CarnetSource | 'totebag' | 'other'
   created_at: string
+  updated_at?: string | null
   is_star: boolean
   has_countdown: boolean
   countdown_end_at: string | null
@@ -179,6 +182,7 @@ export function toCatalogItem(c: Carnet): CatalogItem {
     city: c.ville,
     source: sourceOf(c),
     created_at: c.created_at,
+    updated_at: c.updated_at,
     is_star: c.is_star,
     has_countdown: c.has_countdown,
     countdown_end_at: c.countdown_end_date || c.expires_at,
@@ -201,6 +205,7 @@ export function toCatalogItemFromProduct(p: Product): CatalogItem {
     city: null,
     source: p.category === 'totebag' ? 'totebag' : 'other',
     created_at: p.created_at,
+    updated_at: p.updated_at,
     is_star: p.sub_category === 'star',
     has_countdown: p.has_countdown,
     countdown_end_at: p.countdown_end_at,

@@ -24,6 +24,8 @@ type Order = {
   id: string
   numero_suivi: string
   client_nom: string
+  client_email: string
+  client_phone: string
   carnet_titre: string | null
   statut: string
   montant_total: number
@@ -57,6 +59,10 @@ export default function CompteDashboard({
   const [sending, setSending] = useState(false)
   const chatRef = useRef<HTMLDivElement>(null)
 
+  // Historique complet du client fidèle (commandes & livraisons).
+  const [history, setHistory] = useState<Order[]>([])
+  const [historyLoading, setHistoryLoading] = useState(true)
+
   // Témoignage client
   const [temoignageOpen, setTemoignageOpen] = useState(false)
   const [temoignageText, setTemoignageText] = useState('')
@@ -65,7 +71,13 @@ export default function CompteDashboard({
   const [temoignageSubmitting, setTemoignageSubmitting] = useState(false)
 
   const currentStep =
-    order.statut === 'Prêt Aéroport' ? 2 : order.statut === 'En confection' ? 1 : 0
+    order.statut === 'Livré'
+      ? 3
+      : order.statut === 'Prêt Aéroport'
+        ? 2
+        : order.statut === 'En confection'
+          ? 1
+          : 0
 
   const isAeroport = order.livraison === 'aeroport'
   const STEPS = [
@@ -117,6 +129,52 @@ export default function CompteDashboard({
       chatRef.current.scrollTop = chatRef.current.scrollHeight
     }
   }, [messages])
+
+  // Charge l'historique du client fidèle (email et/ou téléphone normalisés),
+  // avec filtrage strict côté base (PostgREST / RLS).
+  useEffect(() => {
+    const supabase = createClient()
+    const email = (order.client_email || '').trim().toLowerCase()
+    const phone = (order.client_phone || '').replace(/\D/g, '')
+
+    async function loadHistory() {
+      const results: Order[] = []
+      const seen = new Set<string>()
+      const push = (rows: Order[]) => {
+        rows.forEach((r) => {
+          if (!seen.has(r.id)) {
+            seen.add(r.id)
+            results.push(r)
+          }
+        })
+      }
+
+      if (email) {
+        const { data } = await supabase
+          .from('orders')
+          .select('*')
+          .eq('client_email', email)
+          .order('created_at', { ascending: false })
+        push((data || []) as Order[])
+      }
+      if (phone) {
+        const { data } = await supabase
+          .from('orders')
+          .select('*')
+          .eq('client_phone', phone)
+          .order('created_at', { ascending: false })
+        push((data || []) as Order[])
+      }
+
+      results.sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      )
+      setHistory(results)
+      setHistoryLoading(false)
+    }
+
+    loadHistory()
+  }, [order.client_email, order.client_phone])
 
   async function sendMessage(e: React.FormEvent) {
     e.preventDefault()
@@ -188,6 +246,11 @@ export default function CompteDashboard({
                 {t('bonjour')}, {order.client_nom}
               </h1>
               <p className="text-xs text-gray-400 font-mono">{order.numero_suivi}</p>
+              {history.length > 1 && (
+                <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[9px] font-bold uppercase tracking-wider">
+                  {t('client_fidele', { count: history.length })}
+                </span>
+              )}
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -266,8 +329,53 @@ export default function CompteDashboard({
               )
             })}
           </div>
+
+          {order.statut === 'Livré' && (
+            <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4" /> {t('livraison_valider')}
+            </div>
+          )}
         </div>
       </div>
+
+      {history.length > 0 && (
+        <div className="bg-gradient-to-b from-gray-900 to-black p-6 rounded-2xl border border-white/10 space-y-4">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+            <Package className="w-4 h-4" /> {t('historique_title')}
+          </h2>
+          {historyLoading ? (
+            <p className="text-xs text-gray-500">{t('chargement')}</p>
+          ) : (
+            <div className="space-y-2">
+              {history.map((o) => (
+                <div
+                  key={o.id}
+                  className={`p-3 rounded-lg border ${
+                    o.id === order.id
+                      ? 'border-amber-500/40 bg-amber-500/10'
+                      : 'border-white/5 bg-black/40'
+                  }`}
+                >
+                  <div className="flex justify-between items-center gap-2">
+                    <span className="font-mono text-[10px] text-amber-300">{o.numero_suivi}</span>
+                    <span
+                      className={`text-[9px] font-bold uppercase ${
+                        o.statut === 'Livré' ? 'text-emerald-300' : 'text-gray-400'
+                      }`}
+                    >
+                      {o.statut === 'Livré' ? t('livraison_valider') : o.statut}
+                    </span>
+                  </div>
+                  <p className="text-xs text-white mt-1">{o.carnet_titre || '—'}</p>
+                  <p className="text-[10px] text-gray-500">
+                    {new Date(o.created_at).toLocaleDateString(locale === 'en' ? 'en-US' : 'fr-FR')}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="bg-gradient-to-b from-gray-900 to-black p-6 rounded-2xl border border-white/10 space-y-4">
         <h2 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">

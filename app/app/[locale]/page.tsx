@@ -32,6 +32,7 @@ type Carnet = {
   reliure: string | null
   stock: number
   created_at: string
+  updated_at: string | null
   numero_edition: string | null
   recto_label: string | null
   verso_label: string | null
@@ -59,6 +60,7 @@ type Product = {
   has_countdown: boolean
   countdown_end_at: string | null
   created_at: string
+  updated_at: string | null
 }
 function withVersion(url: string | null | undefined, version?: string | number | null) {
   if (!url || !version) return url || ''
@@ -173,8 +175,8 @@ export default async function HomePage({
                   subtitle={p.subtitle}
                   price={p.price}
                   devise={p.devise}
-                  imageRecto={withVersion(p.recto_image_url, p.created_at)}
-                  imageVerso={p.verso_image_url ? withVersion(p.verso_image_url, p.created_at) : null}
+                  imageRecto={withVersion(p.recto_image_url, p.updated_at ?? p.created_at)}
+                  imageVerso={p.verso_image_url ? withVersion(p.verso_image_url, p.updated_at ?? p.created_at) : null}
                   hasCountdown={p.has_countdown}
                   countdownEndAt={p.countdown_end_at}
                 />
@@ -206,8 +208,8 @@ export default async function HomePage({
                 categoryLabel={t('tote_featured_badge')}
                 price={p.price}
                 devise={p.devise}
-                imageRecto={withVersion(p.recto_image_url, p.created_at)}
-              imageVerso={p.verso_image_url ? withVersion(p.verso_image_url, p.created_at) : null}
+                imageRecto={withVersion(p.recto_image_url, p.updated_at ?? p.created_at)}
+              imageVerso={p.verso_image_url ? withVersion(p.verso_image_url, p.updated_at ?? p.created_at) : null}
               />
             ))}
           </div>
@@ -250,8 +252,8 @@ export default async function HomePage({
                   id={c.id}
                   titre={c.titre}
                   prix={c.prix}
-                  imageRecto={withVersion(c.image_recto, c.created_at)}
-imageVerso={c.image_verso ? withVersion(c.image_verso, c.created_at) : null}
+                  imageRecto={withVersion(c.image_recto, c.updated_at ?? c.created_at)}
+imageVerso={c.image_verso ? withVersion(c.image_verso, c.updated_at ?? c.created_at) : null}
                   expiresAt={c.expires_at}
                   hasCountdown={c.has_countdown}
                   countdownEndDate={c.countdown_end_date}
@@ -294,8 +296,8 @@ imageVerso={c.image_verso ? withVersion(c.image_verso, c.created_at) : null}
               saison={c.saison || 'Collection'}
               prix={c.prix}
               devise={c.devise}
-              imageRecto={withVersion(c.image_recto, c.created_at)}
-imageVerso={c.image_verso ? withVersion(c.image_verso, c.created_at) : null}
+              imageRecto={withVersion(c.image_recto, c.updated_at ?? c.created_at)}
+imageVerso={c.image_verso ? withVersion(c.image_verso, c.updated_at ?? c.created_at) : null}
               ville={c.ville}
             />
           ))}
@@ -320,8 +322,8 @@ imageVerso={c.image_verso ? withVersion(c.image_verso, c.created_at) : null}
                 specialite={c.specialite || 'Édition Spéciale'}
                 prix={c.prix}
                 devise={c.devise}
-                imageRecto={withVersion(c.image_recto, c.created_at)}
-imageVerso={c.image_verso ? withVersion(c.image_verso, c.created_at) : null}
+                imageRecto={withVersion(c.image_recto, c.updated_at ?? c.created_at)}
+imageVerso={c.image_verso ? withVersion(c.image_verso, c.updated_at ?? c.created_at) : null}
                 ville={c.ville}
               />
             ))}
@@ -355,8 +357,8 @@ imageVerso={c.image_verso ? withVersion(c.image_verso, c.created_at) : null}
               categoryLabel={t('autres_badge')}
               price={p.price}
               devise={p.devise}
-              imageRecto={withVersion(p.recto_image_url, p.created_at)}
-imageVerso={p.verso_image_url ? withVersion(p.verso_image_url, p.created_at) : null}
+              imageRecto={withVersion(p.recto_image_url, p.updated_at ?? p.created_at)}
+imageVerso={p.verso_image_url ? withVersion(p.verso_image_url, p.updated_at ?? p.created_at) : null}
             />
           ))}
         </div>

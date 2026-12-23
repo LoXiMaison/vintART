@@ -117,8 +117,8 @@ export default function UnifiedCatalogue({ compact = false }: { compact?: boolea
             <div>
               <div className="mb-4 flex items-center justify-center">
                 <A5CardVisual
-  recto={withVersion(c.recto, c.created_at)}
-  verso={c.verso ? withVersion(c.verso, c.created_at) : null}
+  recto={withVersion(c.recto, c.updated_at ?? c.created_at)}
+  verso={c.verso ? withVersion(c.verso, c.updated_at ?? c.created_at) : null}
   frameClass="h-64"
 />
               </div>

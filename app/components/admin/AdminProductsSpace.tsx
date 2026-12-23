@@ -6,6 +6,12 @@ import { Plus, Save, X, Pencil, Trash2, Star, Clock, Sparkles } from 'lucide-rea
 import ImageUpload from './ImageUpload'
 import { Product, ProductCategory } from '@/lib/types'
 
+function withVersion(url: string, version?: string | number | null) {
+  if (!url || !version) return url
+  const sep = url.includes('?') ? '&' : '?'
+  return `${url}${sep}v=${encodeURIComponent(String(version))}`
+}
+
 const TITLES: Record<ProductCategory, string> = {
   totebag: 'Insertion & Gestion Tote Bags',
   other: 'Insertion & Gestion Autres Produits',
@@ -276,7 +282,7 @@ export default function AdminProductsSpace({ category }: { category: 'totebag' |
         {items.map((p) => (
           <div key={p.id} className="bg-gray-900/80 p-3 rounded-xl border border-white/10 flex flex-wrap justify-between gap-3">
             <div className="flex items-center gap-3 flex-grow min-w-0">
-              <div className="w-11 aspect-[148/210] rounded-md bg-cover bg-center border border-white/10 shrink-0" style={{ backgroundImage: `url('${p.recto_image_url}')` }} />
+              <div className="w-11 aspect-[148/210] rounded-md bg-cover bg-center border border-white/10 shrink-0" style={{ backgroundImage: `url('${withVersion(p.recto_image_url, p.updated_at ?? p.created_at)}')` }} />
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="font-bold text-white text-sm truncate">{p.title}</h3>

@@ -172,7 +172,11 @@
     "temoignage_placeholder": "Tell us about your experience with Vint'ART...",
     "temoignage_publish": "Publish",
     "temoignage_success": "Thank you! Your testimonial has been saved.",
-    "temoignage_error": "Something went wrong. Please try again."
+    "temoignage_error": "Something went wrong. Please try again.",
+    "client_fidele": "Loyal client • {count} orders",
+    "historique_title": "Your orders & deliveries",
+    "livraison_valider": "DELIVERY CONFIRMED",
+    "chargement": "Loading..."
   },
   "partenariat": {
     "badge": "Brands & Hotels Space",

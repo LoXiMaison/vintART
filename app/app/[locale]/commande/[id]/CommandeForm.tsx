@@ -94,13 +94,17 @@ export default function CommandeForm({ carnet }: { carnet: Carnet }) {
 
     const supabase = createClient()
     const numeroSuivi = generateTrackingNumber()
+    // Normalisation : email et téléphone rattachent les commandes au même
+    // client fidèle (sans créer un compte séparé à chaque achat).
+    const clientEmail = email.trim().toLowerCase()
+    const clientPhone = phone.replace(/\D/g, '')
     console.log('isFromCarnets:', isFromCarnets, 'carnet_id envoyé:', isFromCarnets ? carnet.id : null, 'product_id envoyé:', isFromCarnets ? null : carnet.id)
 
     const { error } = await supabase.from('orders').insert({
       numero_suivi: numeroSuivi,
-      client_nom: nom,
-      client_email: email,
-      client_phone: phone,
+      client_nom: nom.trim(),
+      client_email: clientEmail,
+      client_phone: clientPhone,
       carnet_id: isFromCarnets ? carnet.id : null,
       product_id: isFromCarnets ? null : carnet.id,
       carnet_titre: itemTitle,
