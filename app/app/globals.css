@@ -8,6 +8,7 @@
    VINT'ART — Styles globaux
    ============================================ */
 
+
 :root {
   --background: #0b0c10;
   --foreground: #e0e6ed;
@@ -36,7 +37,14 @@ body {
   transform-style: preserve-3d;
 }
 
-.card-flip:hover .card-inner,
+/* Flip au survol UNIQUEMENT sur les appareils avec souris */
+@media (hover: hover) and (pointer: fine) {
+  .card-flip:hover .card-inner {
+    transform: rotateY(180deg);
+  }
+}
+
+/* Flip contrôlé par JS (mobile + desktop) */
 .card-flipped .card-inner {
   transform: rotateY(180deg);
 }
@@ -45,6 +53,7 @@ body {
 .card-back {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  transform: translateZ(0);
 }
 
 .card-back {

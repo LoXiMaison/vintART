@@ -39,15 +39,16 @@ export default function A5CardVisual({
   const hasVerso = !!verso && verso !== recto
 const versoSrc = (hasVerso ? verso : recto) ?? undefined
 
-  const toggle = () => {
-    if (hasVerso) setFlipped((v) => !v)
-  }
+  const toggle = (e?: React.MouseEvent) => {
+  e?.stopPropagation()
+  if (hasVerso) setFlipped((v) => !v)
+}
 
   return (
     <div className={`flex flex-col items-center gap-2 ${className}`}>
       <div
         className={`card-flip ${flipped ? 'card-flipped' : ''} relative aspect-[148/210] ${frameClass}`}
-        onClick={toggle}
+        onClick={(e) => toggle(e)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault()
