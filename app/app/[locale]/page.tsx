@@ -96,6 +96,11 @@ export default async function HomePage({
     .eq('category', 'other')
     .order('created_at', { ascending: true })
 
+  // Visibilité des sections (configurée dans l'admin → Liens du Footer).
+  const { data: settingsData } = await supabase.from('site_settings').select('*').single()
+  const sectionVisibility = (settingsData?.section_visibility as Record<string, boolean> | null) || {}
+  const isSectionVisible = (key: string) => sectionVisibility[key] !== false
+
   const list = (allCarnets || []) as Carnet[]
   const toteList = (toteBagsData || []) as Product[]
   const otherList = (otherProductsData || []) as Product[]
@@ -140,6 +145,7 @@ export default async function HomePage({
       {/* ============================================================
           SECTION 1 — L'UNIVERS TOTE BAGS
           ============================================================ */}
+      {isSectionVisible('totebags') && (
       <section id="tote-bags" className="scroll-mt-24 space-y-10">
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <span className="text-xs uppercase tracking-[0.3em] text-amber-400 font-semibold">
@@ -215,6 +221,7 @@ export default async function HomePage({
           </div>
         </div>
       </section>
+      )}
 
       {/* ============================================================
           SECTION 2 — L'UNIVERS CARNETS
@@ -232,6 +239,7 @@ export default async function HomePage({
           </p>
         </div>
 
+        {isSectionVisible('stars') && (
         <Suspense
           fallback={
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -270,7 +278,9 @@ imageVerso={c.image_verso ? withVersion(c.image_verso, c.updated_at ?? c.created
             )}
           </div>
         </Suspense>
+        )}
 
+      {isSectionVisible('saisons') && (
       <div className="pt-10 border-t border-white/10">
         <div className="flex justify-between items-center mb-8">
           <div>
@@ -303,8 +313,9 @@ imageVerso={c.image_verso ? withVersion(c.image_verso, c.updated_at ?? c.created
           ))}
         </div>
       </div>
+      )}
 
-      {specialites.length > 0 && (
+      {isSectionVisible('specialites') && specialites.length > 0 && (
         <div className="pt-10 border-t border-white/10">
           <div className="mb-8">
             <h3 className="font-cinzel text-2xl font-bold text-white">
@@ -335,6 +346,7 @@ imageVerso={c.image_verso ? withVersion(c.image_verso, c.updated_at ?? c.created
       {/* ============================================================
           SECTION 3 — AUTRES PRODUITS (OBJETS DÉRIVÉS)
           ============================================================ */}
+      {isSectionVisible('autres') && (
       <section id="autres-produits" className="scroll-mt-24 space-y-10">
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <span className="text-xs uppercase tracking-[0.3em] text-amber-400 font-semibold">
@@ -363,6 +375,7 @@ imageVerso={p.verso_image_url ? withVersion(p.verso_image_url, p.updated_at ?? p
           ))}
         </div>
       </section>
+      )}
 
       {/* ============================================================
           SECTION 4 — TÉMOIGNAGES & PARTENAIRES (preuve sociale)

@@ -55,23 +55,32 @@ export default function UnifiedCatalogue({ compact = false }: { compact?: boolea
     async function load() {
       const supabase = createClient()
 
-      const { data: carnets } = await supabase
-        .from('carnets')
-        .select('*')
-        .eq('is_star', false)
-        .order('created_at', { ascending: true })
+      const [carnetsRes, productsRes, settingsRes] = await Promise.all([
+        supabase.from('carnets').select('*').eq('is_star', false).order('created_at', { ascending: true }),
+        supabase.from('products').select('*').order('created_at', { ascending: true }),
+        supabase.from('site_settings').select('section_visibility').maybeSingle(),
+      ])
 
-      const { data: products } = await supabase
-        .from('products')
-        .select('*')
-        .order('created_at', { ascending: true })
+      const carnets = carnetsRes.data
+      const products = productsRes.data
+      const visibility = (settingsRes.data?.section_visibility as Record<string, boolean> | null) || {}
+      const isVisible = (key: string) => visibility[key] !== false
+
+      // Respecte la visibilité des sections configurée dans l'admin.
+      const sourceVisible = (src: string) => {
+        if (src === 'saison') return isVisible('saisons')
+        if (src === 'specialite') return isVisible('specialites')
+        if (src === 'totebag') return isVisible('totebags')
+        if (src === 'other') return isVisible('autres')
+        return true // catalogue direct toujours visible
+      }
 
       const merged: CatalogItem[] = [
         ...((carnets || []) as Carnet[]).map(toCatalogItem),
         ...((products || []) as Product[])
           .filter((p) => !isProductExpired(p))
           .map(toCatalogItemFromProduct),
-      ]
+      ].filter((c) => sourceVisible(c.source))
 
       setItems(merged)
       setLoading(false)

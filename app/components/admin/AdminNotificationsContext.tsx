@@ -35,6 +35,8 @@ export type AdminNotification = {
   title: string
   detail: string
   createdAt: string
+  /** id/ancre DOM de l'élément cible (ex: `order-<id>`) pour le scroll. */
+  targetId: string
 }
 
 type AdminNotificationsContextValue = {
@@ -136,30 +138,31 @@ export function AdminNotificationsProvider({ children }: { children: React.React
     const push = (
       section: AdminSection,
       tab: AdminTab,
+      targetId: string,
       id: string,
       title: string,
       detail: string,
       createdAt: string | null
     ) => {
       if (!createdAt) return
-      built.push({ id: `${section}-${id}`, section, tab, title, detail, createdAt })
+      built.push({ id: `${section}-${id}`, section, tab, title, detail, createdAt, targetId })
       if (createdAt > lastRead[section]) counts[section] += 1
     }
 
     ;((orders.data || []) as Record<string, unknown>[]).forEach((o) =>
-      push('commandes', 'commandes', String(o.id), `Nouvelle commande ${o.numero_suivi ?? ''}`, String(o.client_nom ?? ''), (o.created_at as string) ?? null)
+      push('commandes', 'commandes', `order-${o.id}`, String(o.id), `Nouvelle commande ${o.numero_suivi ?? ''}`, String(o.client_nom ?? ''), (o.created_at as string) ?? null)
     )
     ;((messages.data || []) as Record<string, unknown>[]).forEach((m) =>
-      push('commandes', 'commandes', String(m.id), 'Nouveau message client', String(m.message ?? ''), (m.created_at as string) ?? null)
+      push('commandes', 'commandes', `order-${m.order_id}`, String(m.id), 'Nouveau message client', String(m.message ?? ''), (m.created_at as string) ?? null)
     )
     ;((partnerships.data || []) as Record<string, unknown>[]).forEach((p) =>
-      push('operations', 'partenariats', String(p.id), 'Nouvelle demande partenariat', String(p.etablissement ?? ''), (p.created_at as string) ?? null)
+      push('operations', 'partenariats', `partnership-${p.id}`, String(p.id), 'Nouvelle demande partenariat', String(p.etablissement ?? ''), (p.created_at as string) ?? null)
     )
     ;((testimonials.data || []) as Record<string, unknown>[]).forEach((t) =>
-      push('social', 'temoignages', String(t.id), 'Nouveau témoignage', String(t.author_name ?? ''), (t.created_at as string) ?? null)
+      push('social', 'temoignages', `testimonial-${t.id}`, String(t.id), 'Nouveau témoignage', String(t.author_name ?? ''), (t.created_at as string) ?? null)
     )
     ;((partners.data || []) as Record<string, unknown>[]).forEach((p) =>
-      push('social', 'partenaires', String(p.id), 'Nouveau partenaire', String(p.name ?? ''), (p.created_at as string) ?? null)
+      push('social', 'partenaires', `partner-${p.id}`, String(p.id), 'Nouveau partenaire', String(p.name ?? ''), (p.created_at as string) ?? null)
     )
 
     built.sort((a, b) => (b.createdAt > a.createdAt ? 1 : -1))
@@ -197,6 +200,7 @@ export function AdminNotificationsProvider({ children }: { children: React.React
     const upsertNotification = (
       section: AdminSection,
       tab: AdminTab,
+      targetId: string,
       prefix: string,
       title: string,
       detail: string,
@@ -205,7 +209,7 @@ export function AdminNotificationsProvider({ children }: { children: React.React
       if (createdAt <= lastReadRef.current[section]) return
       setNotifications((prev) =>
         [
-          { id: `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, section, tab, title, detail, createdAt },
+          { id: `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, section, tab, title, detail, createdAt, targetId },
           ...prev,
         ].slice(0, 30)
       )
@@ -221,7 +225,7 @@ export function AdminNotificationsProvider({ children }: { children: React.React
         { event: 'INSERT', schema: 'public', table: 'orders' },
         (payload: RealtimePostgresChangesPayload<Record<string, unknown>>) => {
           const row = payload.new as Record<string, unknown>
-          upsertNotification('commandes', 'commandes', 'cmd', `Nouvelle commande ${row?.numero_suivi ?? ''}`, String(row?.client_nom ?? ''), (row?.created_at as string) ?? new Date().toISOString())
+          upsertNotification('commandes', 'commandes', `order-${row?.id ?? ''}`, 'cmd', `Nouvelle commande ${row?.numero_suivi ?? ''}`, String(row?.client_nom ?? ''), (row?.created_at as string) ?? new Date().toISOString())
         }
       )
       .on(
@@ -230,7 +234,7 @@ export function AdminNotificationsProvider({ children }: { children: React.React
         (payload: RealtimePostgresChangesPayload<Record<string, unknown>>) => {
           const row = payload.new as Record<string, unknown>
           if (row?.sender_type !== 'client') return
-          upsertNotification('commandes', 'commandes', 'msg', 'Nouveau message client', String(row?.message ?? ''), (row?.created_at as string) ?? new Date().toISOString())
+          upsertNotification('commandes', 'commandes', `order-${row?.order_id ?? ''}`, 'msg', 'Nouveau message client', String(row?.message ?? ''), (row?.created_at as string) ?? new Date().toISOString())
         }
       )
       .on(
@@ -238,7 +242,7 @@ export function AdminNotificationsProvider({ children }: { children: React.React
         { event: 'INSERT', schema: 'public', table: 'partnerships' },
         (payload: RealtimePostgresChangesPayload<Record<string, unknown>>) => {
           const row = payload.new as Record<string, unknown>
-          upsertNotification('operations', 'partenariats', 'part', 'Nouvelle demande partenariat', String(row?.etablissement ?? ''), (row?.created_at as string) ?? new Date().toISOString())
+          upsertNotification('operations', 'partenariats', `partnership-${row?.id ?? ''}`, 'part', 'Nouvelle demande partenariat', String(row?.etablissement ?? ''), (row?.created_at as string) ?? new Date().toISOString())
         }
       )
       .on(
@@ -246,7 +250,7 @@ export function AdminNotificationsProvider({ children }: { children: React.React
         { event: 'INSERT', schema: 'public', table: 'testimonials' },
         (payload: RealtimePostgresChangesPayload<Record<string, unknown>>) => {
           const row = payload.new as Record<string, unknown>
-          upsertNotification('social', 'temoignages', 'tem', 'Nouveau témoignage', String(row?.author_name ?? ''), (row?.created_at as string) ?? new Date().toISOString())
+          upsertNotification('social', 'temoignages', `testimonial-${row?.id ?? ''}`, 'tem', 'Nouveau témoignage', String(row?.author_name ?? ''), (row?.created_at as string) ?? new Date().toISOString())
         }
       )
       .on(
@@ -254,7 +258,7 @@ export function AdminNotificationsProvider({ children }: { children: React.React
         { event: 'INSERT', schema: 'public', table: 'partners' },
         (payload: RealtimePostgresChangesPayload<Record<string, unknown>>) => {
           const row = payload.new as Record<string, unknown>
-          upsertNotification('social', 'partenaires', 'ptr', 'Nouveau partenaire', String(row?.name ?? ''), (row?.created_at as string) ?? new Date().toISOString())
+          upsertNotification('social', 'partenaires', `partner-${row?.id ?? ''}`, 'ptr', 'Nouveau partenaire', String(row?.name ?? ''), (row?.created_at as string) ?? new Date().toISOString())
         }
       )
       .subscribe()

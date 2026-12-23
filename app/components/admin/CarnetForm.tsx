@@ -6,6 +6,7 @@ import ImageUpload from './ImageUpload'
 import A5Preview from './A5Preview'
 import { Carnet } from '@/lib/types'
 import { CurrencyCode } from '@/lib/currency/CurrencyContext'
+import NoticeModal, { NoticeTone } from './NoticeModal'
 
 export type AdminSpace = 'star' | 'saison' | 'specialite' | 'catalogue'
 
@@ -66,6 +67,7 @@ function toLocalInput(iso: string | null): string {
 
 export default function CarnetForm({ space, initial, saving, onSave, onCancel }: CarnetFormProps) {
   const [draft, setDraft] = useState<Carnet>(initial ?? emptyCarnet(space))
+  const [notice, setNotice] = useState<{ title: string; message?: string; tone: NoticeTone } | null>(null)
   const isNew = !initial
 
   const update = (field: keyof Carnet, value: unknown) => {
@@ -74,11 +76,11 @@ export default function CarnetForm({ space, initial, saving, onSave, onCancel }:
 
   function handleSave() {
     if (!draft.titre.trim()) {
-      alert('Le titre est obligatoire.')
+      setNotice({ title: 'Information', message: 'Le titre est obligatoire.', tone: 'info' })
       return
     }
     if (!draft.image_recto) {
-      alert("L'image Recto (format A5) est obligatoire.")
+      setNotice({ title: 'Information', message: "L'image Recto (format A5) est obligatoire.", tone: 'info' })
       return
     }
 
@@ -390,6 +392,14 @@ export default function CarnetForm({ space, initial, saving, onSave, onCancel }:
         ville={draft.ville}
         saison={draft.saison}
         specialite={draft.specialite}
+      />
+
+      <NoticeModal
+        open={!!notice}
+        title={notice?.title || ''}
+        message={notice?.message}
+        tone={notice?.tone || 'info'}
+        onClose={() => setNotice(null)}
       />
     </div>
   )

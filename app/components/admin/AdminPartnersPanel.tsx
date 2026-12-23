@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase/client'
 import { Plus, Trash2, Building2 } from 'lucide-react'
 import ImageUpload from './ImageUpload'
 import { Partner } from '@/lib/types'
+import ConfirmDialog from './ConfirmDialog'
+import NoticeModal, { NoticeTone } from './NoticeModal'
 
 export default function AdminPartnersPanel() {
   const [items, setItems] = useState<Partner[]>([])
@@ -14,6 +16,8 @@ export default function AdminPartnersPanel() {
   const [role, setRole] = useState('')
   const [logo, setLogo] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [confirming, setConfirming] = useState<Partner | null>(null)
+  const [notice, setNotice] = useState<{ title: string; message?: string; tone: NoticeTone } | null>(null)
 
   async function load() {
     setLoading(true)
@@ -31,7 +35,10 @@ export default function AdminPartnersPanel() {
   }, [])
 
   async function add() {
-    if (!name.trim()) return alert('Le nom du partenaire est obligatoire.')
+    if (!name.trim()) {
+      setNotice({ title: 'Information', message: 'Le nom du partenaire est obligatoire.', tone: 'info' })
+      return
+    }
     setSaving(true)
     const supabase = createClient()
     const { error } = await supabase.from('partners').insert({
@@ -41,8 +48,11 @@ export default function AdminPartnersPanel() {
       display_order: items.length,
     })
     setSaving(false)
-    if (error) return alert('Erreur : ' + error.message)
-    alert('Partenaire ajouté ✅')
+    if (error) {
+      setNotice({ title: 'Erreur', message: error.message, tone: 'error' })
+      return
+    }
+    setNotice({ title: 'Partenaire ajouté', message: `${name.trim()} a été ajouté.`, tone: 'success' })
     setName('')
     setRole('')
     setLogo(null)
@@ -50,11 +60,21 @@ export default function AdminPartnersPanel() {
     load()
   }
 
-  async function remove(p: Partner) {
-    if (!confirm(`Supprimer le partenaire "${p.name}" ?`)) return
+  function remove(p: Partner) {
+    setConfirming(p)
+  }
+
+  async function doRemove() {
+    if (!confirming) return
     const supabase = createClient()
-    const { error } = await supabase.from('partners').delete().eq('id', p.id)
-    if (error) return alert('Erreur : ' + error.message)
+    const { error } = await supabase.from('partners').delete().eq('id', confirming.id)
+    if (error) {
+      setNotice({ title: 'Erreur', message: error.message, tone: 'error' })
+      setConfirming(null)
+      return
+    }
+    setNotice({ title: 'Partenaire supprimé', message: `${confirming.name} a été supprimé.`, tone: 'success' })
+    setConfirming(null)
     load()
   }
 
@@ -111,7 +131,7 @@ export default function AdminPartnersPanel() {
           <p className="text-gray-500 text-sm text-center py-8 col-span-full">Aucun partenaire pour l&apos;instant.</p>
         )}
         {items.map((p) => (
-          <div key={p.id} className="bg-gray-900/80 p-3 rounded-xl border border-white/10 flex items-center gap-3">
+          <div key={p.id} id={`partner-${p.id}`} className="bg-gray-900/80 p-3 rounded-xl border border-white/10 flex items-center gap-3">
             <div className="w-12 h-12 rounded-full border border-amber-500/40 bg-amber-950/20 flex items-center justify-center overflow-hidden shrink-0">
               {p.logo_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -133,6 +153,24 @@ export default function AdminPartnersPanel() {
           </div>
         ))}
       </div>
+
+      <ConfirmDialog
+        open={!!confirming}
+        title="Supprimer ce partenaire ?"
+        message={confirming ? `Le partenaire « ${confirming.name} » sera retiré de la vitrine.` : undefined}
+        confirmLabel="Supprimer"
+        danger
+        onConfirm={doRemove}
+        onCancel={() => setConfirming(null)}
+      />
+
+      <NoticeModal
+        open={!!notice}
+        title={notice?.title || ''}
+        message={notice?.message}
+        tone={notice?.tone || 'info'}
+        onClose={() => setNotice(null)}
+      />
     </div>
   )
 }

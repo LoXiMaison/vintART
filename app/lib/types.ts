@@ -113,6 +113,8 @@ export type SiteSettings = {
   instagram_url: string
   other_social_url: string
   updated_at: string
+  /** Visibilité des sections de la vitrine (clé -> true/false). Absent = visible. */
+  section_visibility?: Record<string, boolean> | null
 }
 
 /** Date de fin du compte à rebours d'un produit (Tote Bag / Autre Produit). */

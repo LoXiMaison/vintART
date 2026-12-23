@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase/client'
 import { Plus, Trash2, Star, Quote } from 'lucide-react'
 import ImageUpload from './ImageUpload'
 import { Testimonial } from '@/lib/types'
+import ConfirmDialog from './ConfirmDialog'
+import NoticeModal, { NoticeTone } from './NoticeModal'
 
 const MAX_FEATURED = 5
 
@@ -16,6 +18,8 @@ export default function AdminTestimonialsPanel() {
   const [avatar, setAvatar] = useState<string | null>(null)
   const [content, setContent] = useState('')
   const [saving, setSaving] = useState(false)
+  const [confirming, setConfirming] = useState<Testimonial | null>(null)
+  const [notice, setNotice] = useState<{ title: string; message?: string; tone: NoticeTone } | null>(null)
 
   async function load() {
     setLoading(true)
@@ -33,7 +37,10 @@ export default function AdminTestimonialsPanel() {
   }, [])
 
   async function add() {
-    if (!name.trim() || !content.trim()) return alert('Le nom et le témoignage sont obligatoires.')
+    if (!name.trim() || !content.trim()) {
+      setNotice({ title: 'Information', message: 'Le nom et le témoignage sont obligatoires.', tone: 'info' })
+      return
+    }
     setSaving(true)
     const supabase = createClient()
     const { error } = await supabase.from('testimonials').insert({
@@ -43,8 +50,11 @@ export default function AdminTestimonialsPanel() {
       is_featured: false,
     })
     setSaving(false)
-    if (error) return alert('Erreur : ' + error.message)
-    alert('Témoignage ajouté ✅')
+    if (error) {
+      setNotice({ title: 'Erreur', message: error.message, tone: 'error' })
+      return
+    }
+    setNotice({ title: 'Témoignage ajouté', message: 'Le témoignage a été enregistré.', tone: 'success' })
     setName('')
     setAvatar(null)
     setContent('')
@@ -57,7 +67,7 @@ export default function AdminTestimonialsPanel() {
     if (!x.is_featured) {
       const featuredCount = items.filter((i) => i.is_featured).length
       if (featuredCount >= MAX_FEATURED) {
-        alert(`Maximum ${MAX_FEATURED} témoignages mis en avant sur l'accueil.`)
+        setNotice({ title: 'Limite atteinte', message: `Maximum ${MAX_FEATURED} témoignages mis en avant sur l'accueil.`, tone: 'info' })
         return
       }
     }
@@ -65,15 +75,28 @@ export default function AdminTestimonialsPanel() {
       .from('testimonials')
       .update({ is_featured: !x.is_featured })
       .eq('id', x.id)
-    if (error) return alert('Erreur : ' + error.message)
+    if (error) {
+      setNotice({ title: 'Erreur', message: error.message, tone: 'error' })
+      return
+    }
     load()
   }
 
-  async function remove(x: Testimonial) {
-    if (!confirm(`Supprimer le témoignage de "${x.author_name}" ?`)) return
+  function remove(x: Testimonial) {
+    setConfirming(x)
+  }
+
+  async function doRemove() {
+    if (!confirming) return
     const supabase = createClient()
-    const { error } = await supabase.from('testimonials').delete().eq('id', x.id)
-    if (error) return alert('Erreur : ' + error.message)
+    const { error } = await supabase.from('testimonials').delete().eq('id', confirming.id)
+    if (error) {
+      setNotice({ title: 'Erreur', message: error.message, tone: 'error' })
+      setConfirming(null)
+      return
+    }
+    setNotice({ title: 'Témoignage supprimé', message: `Le témoignage de ${confirming.author_name} a été supprimé.`, tone: 'success' })
+    setConfirming(null)
     load()
   }
 
@@ -131,7 +154,7 @@ export default function AdminTestimonialsPanel() {
           <p className="text-gray-500 text-sm text-center py-8">Aucun témoignage pour l&apos;instant.</p>
         )}
         {items.map((x) => (
-          <div key={x.id} className="bg-gray-900/80 p-3 rounded-xl border border-white/10 flex flex-wrap justify-between gap-3">
+          <div key={x.id} id={`testimonial-${x.id}`} className="bg-gray-900/80 p-3 rounded-xl border border-white/10 flex flex-wrap justify-between gap-3">
             <div className="flex items-start gap-3 flex-grow min-w-0">
               {x.avatar_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -175,6 +198,24 @@ export default function AdminTestimonialsPanel() {
           </div>
         ))}
       </div>
+
+      <ConfirmDialog
+        open={!!confirming}
+        title="Supprimer ce témoignage ?"
+        message={confirming ? `Le témoignage de « ${confirming.author_name} » sera définitivement supprimé.` : undefined}
+        confirmLabel="Supprimer"
+        danger
+        onConfirm={doRemove}
+        onCancel={() => setConfirming(null)}
+      />
+
+      <NoticeModal
+        open={!!notice}
+        title={notice?.title || ''}
+        message={notice?.message}
+        tone={notice?.tone || 'info'}
+        onClose={() => setNotice(null)}
+      />
     </div>
   )
 }

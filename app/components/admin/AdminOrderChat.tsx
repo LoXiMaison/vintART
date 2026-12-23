@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js'
 import { Send, MessageSquare } from 'lucide-react'
+import NoticeModal, { NoticeTone } from './NoticeModal'
 
 type Message = {
   id: string
@@ -17,6 +18,7 @@ export default function AdminOrderChat({ orderId }: { orderId: string }) {
   const [messages, setMessages] = useState<Message[]>([])
   const [newMessage, setNewMessage] = useState('')
   const [sending, setSending] = useState(false)
+  const [notice, setNotice] = useState<{ title: string; message?: string; tone: NoticeTone } | null>(null)
   const chatRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -73,7 +75,7 @@ export default function AdminOrderChat({ orderId }: { orderId: string }) {
     })
 
     if (error) {
-      alert('Erreur : ' + error.message)
+      setNotice({ title: 'Erreur', message: error.message, tone: 'error' })
     } else {
       setNewMessage('')
     }
@@ -128,6 +130,14 @@ export default function AdminOrderChat({ orderId }: { orderId: string }) {
           <Send className="w-3 h-3" /> Envoyer
         </button>
       </form>
+
+      <NoticeModal
+        open={!!notice}
+        title={notice?.title || ''}
+        message={notice?.message}
+        tone={notice?.tone || 'info'}
+        onClose={() => setNotice(null)}
+      />
     </div>
   )
 }

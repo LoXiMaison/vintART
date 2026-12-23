@@ -48,6 +48,7 @@ export default function AdminPartenariatsPanel() {
       {items.map((p) => (
         <div
           key={p.id}
+          id={`partnership-${p.id}`}
           className="bg-gray-900/80 p-4 rounded-xl border border-white/10 space-y-2"
         >
           <div className="flex justify-between items-start gap-4">

@@ -1,10 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Plus, Save, X, Pencil, Trash2, Star, Clock, Sparkles } from 'lucide-react'
 import ImageUpload from './ImageUpload'
 import { Product, ProductCategory } from '@/lib/types'
+import ConfirmDialog from './ConfirmDialog'
+import NoticeModal, { NoticeTone } from './NoticeModal'
 
 function withVersion(url: string, version?: string | number | null) {
   if (!url || !version) return url
@@ -60,6 +62,9 @@ export default function AdminProductsSpace({ category }: { category: 'totebag' |
   const [creating, setCreating] = useState(false)
   const [saving, setSaving] = useState(false)
   const [draft, setDraft] = useState<Product>(emptyProduct(category))
+  const [confirming, setConfirming] = useState<Product | null>(null)
+  const [notice, setNotice] = useState<{ title: string; message?: string; tone: NoticeTone } | null>(null)
+  const formRef = useRef<HTMLDivElement>(null)
 
   async function load() {
     setLoading(true)
@@ -78,6 +83,13 @@ export default function AdminProductsSpace({ category }: { category: 'totebag' |
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [category])
 
+  // Défile doucement vers le formulaire lors d'une édition / création.
+  useEffect(() => {
+    if ((creating || editing) && formRef.current) {
+      formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [creating, editing])
+
   function startCreate() {
     setEditing(null)
     setCreating(true)
@@ -95,8 +107,14 @@ export default function AdminProductsSpace({ category }: { category: 'totebag' |
   }
 
   async function save() {
-    if (!draft.title.trim()) return alert('Le titre est obligatoire.')
-    if (!draft.recto_image_url) return alert("L'image Recto est obligatoire.")
+    if (!draft.title.trim()) {
+      setNotice({ title: 'Information', message: 'Le titre est obligatoire.', tone: 'info' })
+      return
+    }
+    if (!draft.recto_image_url) {
+      setNotice({ title: 'Information', message: "L'image Recto est obligatoire.", tone: 'info' })
+      return
+    }
 
     setSaving(true)
     const supabase = createClient()
@@ -122,19 +140,35 @@ export default function AdminProductsSpace({ category }: { category: 'totebag' |
       : await supabase.from('products').insert(payload)
 
     setSaving(false)
-    if (error) return alert('Erreur : ' + error.message)
-    alert(editing ? 'Produit enregistré ✅' : 'Produit créé ✅')
+    if (error) {
+      setNotice({ title: 'Erreur', message: error.message, tone: 'error' })
+      return
+    }
+    setNotice({
+      title: 'Produit enregistré',
+      message: editing ? 'Le produit a été enregistré.' : 'Le produit a été créé.',
+      tone: 'success',
+    })
     setEditing(null)
     setCreating(false)
     load()
   }
 
-  async function remove(p: Product) {
-    if (!confirm(`Supprimer définitivement "${p.title}" ?`)) return
+  function remove(p: Product) {
+    setConfirming(p)
+  }
+
+  async function doRemove() {
+    if (!confirming) return
     const supabase = createClient()
-    const { error } = await supabase.from('products').delete().eq('id', p.id)
-    if (error) return alert('Erreur : ' + error.message)
-    alert('Produit supprimé ✅')
+    const { error } = await supabase.from('products').delete().eq('id', confirming.id)
+    if (error) {
+      setNotice({ title: 'Erreur', message: error.message, tone: 'error' })
+      setConfirming(null)
+      return
+    }
+    setNotice({ title: 'Produit supprimé', message: `« ${confirming.title} » a été supprimé.`, tone: 'success' })
+    setConfirming(null)
     load()
   }
 
@@ -144,7 +178,10 @@ export default function AdminProductsSpace({ category }: { category: 'totebag' |
       .from('products')
       .update({ is_featured: !p.is_featured })
       .eq('id', p.id)
-    if (error) return alert('Erreur : ' + error.message)
+    if (error) {
+      setNotice({ title: 'Erreur', message: error.message, tone: 'error' })
+      return
+    }
     load()
   }
 
@@ -172,7 +209,7 @@ export default function AdminProductsSpace({ category }: { category: 'totebag' |
       </div>
 
       {(creating || editing) && (
-        <div className="bg-gray-900 p-4 rounded-xl border border-amber-500/40 space-y-3">
+        <div ref={formRef} className="bg-gray-900 p-4 rounded-xl border border-amber-500/40 space-y-3">
           <div className="flex justify-between items-center pb-2 border-b border-white/10">
             <h3 className="text-sm font-bold text-amber-300 flex items-center gap-1.5">
               <Sparkles className="w-4 h-4" />
@@ -318,6 +355,24 @@ export default function AdminProductsSpace({ category }: { category: 'totebag' |
           </div>
         ))}
       </div>
+
+      <ConfirmDialog
+        open={!!confirming}
+        title="Supprimer ce produit ?"
+        message={confirming ? `Le produit « ${confirming.title} » sera définitivement supprimé.` : undefined}
+        confirmLabel="Supprimer"
+        danger
+        onConfirm={doRemove}
+        onCancel={() => setConfirming(null)}
+      />
+
+      <NoticeModal
+        open={!!notice}
+        title={notice?.title || ''}
+        message={notice?.message}
+        tone={notice?.tone || 'info'}
+        onClose={() => setNotice(null)}
+      />
     </div>
   )
 }

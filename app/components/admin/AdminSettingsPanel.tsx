@@ -2,13 +2,23 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { Link2, Save } from 'lucide-react'
+import { Link2, Save, LayoutGrid } from 'lucide-react'
 import { SiteSettings } from '@/lib/types'
+import NoticeModal, { NoticeTone } from './NoticeModal'
+
+const SECTIONS: { key: string; label: string }[] = [
+  { key: 'stars', label: 'Cartes Star' },
+  { key: 'saisons', label: 'Éditions Saisons' },
+  { key: 'specialites', label: 'Éditions Spéciales' },
+  { key: 'totebags', label: 'Tote Bags' },
+  { key: 'autres', label: 'Autres Produits' },
+]
 
 export default function AdminSettingsPanel() {
   const [draft, setDraft] = useState<SiteSettings | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [notice, setNotice] = useState<{ title: string; message?: string; tone: NoticeTone } | null>(null)
 
   async function load() {
     setLoading(true)
@@ -21,6 +31,7 @@ export default function AdminSettingsPanel() {
         facebook_url: '',
         instagram_url: '',
         other_social_url: '',
+        section_visibility: {},
         updated_at: new Date().toISOString(),
       }
     )
@@ -30,6 +41,16 @@ export default function AdminSettingsPanel() {
   useEffect(() => {
     load()
   }, [])
+
+  function toggleSection(key: string) {
+    setDraft((d) => {
+      if (!d) return d
+      const sv = { ...(d.section_visibility || {}) }
+      const visible = sv[key] !== false
+      sv[key] = !visible
+      return { ...d, section_visibility: sv }
+    })
+  }
 
   async function save() {
     if (!draft) return
@@ -41,11 +62,19 @@ export default function AdminSettingsPanel() {
       facebook_url: draft.facebook_url,
       instagram_url: draft.instagram_url,
       other_social_url: draft.other_social_url,
+      section_visibility: draft.section_visibility || {},
       updated_at: new Date().toISOString(),
     })
     setSaving(false)
-    if (error) return alert('Erreur : ' + error.message)
-    alert('Liens du footer enregistrés ✅')
+    if (error) {
+      setNotice({ title: 'Erreur', message: error.message, tone: 'error' })
+      return
+    }
+    setNotice({
+      title: 'Paramètres enregistrés',
+      message: 'Les liens du footer et la visibilité des sections ont été enregistrés.',
+      tone: 'success',
+    })
   }
 
   const inputClass =
@@ -113,6 +142,45 @@ export default function AdminSettingsPanel() {
           <Save className="w-3 h-3" /> {saving ? 'Enregistrement…' : 'Enregistrer'}
         </button>
       </div>
+
+      <div className="bg-gray-900 p-4 rounded-xl border border-amber-500/40 space-y-3">
+        <div className="flex items-center gap-2">
+          <LayoutGrid className="w-4 h-4 text-amber-300" />
+          <h3 className="text-sm font-bold text-amber-300">Sections de la vitrine</h3>
+        </div>
+        <p className="text-[10px] text-gray-500">
+          Masquez / affichez les blocs côté accueil et catalogue (les sections masquées restent
+          accessibles dans l&apos;admin).
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {SECTIONS.map((s) => {
+            const visible = !(draft?.section_visibility?.[s.key] === false)
+            return (
+              <button
+                key={s.key}
+                type="button"
+                onClick={() => toggleSection(s.key)}
+                className={`flex items-center justify-between px-3 py-2 rounded-lg border text-left transition-all ${
+                  visible ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-white/5 border-white/10'
+                }`}
+              >
+                <span className="text-[11px] font-semibold text-white">{s.label}</span>
+                <span className={`text-[9px] font-bold uppercase ${visible ? 'text-emerald-300' : 'text-gray-500'}`}>
+                  {visible ? 'Affiché' : 'Masqué'}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <NoticeModal
+        open={!!notice}
+        title={notice?.title || ''}
+        message={notice?.message}
+        tone={notice?.tone || 'info'}
+        onClose={() => setNotice(null)}
+      />
     </div>
   )
 }

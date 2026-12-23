@@ -143,3 +143,19 @@ body {
   color: #f0d78c;
   text-shadow: 0 0 12px rgba(212, 175, 55, 0.35);
 }
+
+/* ============================================
+   SURLIGNAGE NOTIFICATION (scroll ciblé admin)
+   ============================================ */
+.notification-highlight {
+  animation: vintart-highlight 2s ease-out;
+}
+
+@keyframes vintart-highlight {
+  0% {
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.85);
+  }
+  100% {
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0);
+  }
+}

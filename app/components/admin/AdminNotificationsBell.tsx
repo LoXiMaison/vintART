@@ -28,11 +28,28 @@ export default function AdminNotificationsBell() {
     return Quote
   }
 
+  function scrollToTarget(targetId: string, attempts = 20) {
+    const el = document.getElementById(targetId)
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      el.classList.remove('notification-highlight')
+      // Relance l'animation de surlignage.
+      void el.offsetWidth
+      el.classList.add('notification-highlight')
+      return
+    }
+    // Ré-essaie pendant que le panneau charge ses données.
+    if (attempts > 0) {
+      setTimeout(() => scrollToTarget(targetId, attempts - 1), 200)
+    }
+  }
+
   function handleClick(n: AdminNotification) {
     setActiveTab(n.tab)
     markSectionRead(n.section)
     setOpen(false)
     setToast(null)
+    setTimeout(() => scrollToTarget(n.targetId), 150)
   }
 
   return (

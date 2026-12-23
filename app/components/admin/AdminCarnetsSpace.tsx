@@ -1,11 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import CarnetForm, { AdminSpace } from './CarnetForm'
 import CarnetList from './CarnetList'
 import { Carnet } from '@/lib/types'
+import ConfirmDialog from './ConfirmDialog'
+import NoticeModal, { NoticeTone } from './NoticeModal'
 
 const SPACE_TITLES: Record<AdminSpace, string> = {
   star: 'Les 3 Cartes Stars (Éditions Phares)',
@@ -27,6 +29,9 @@ export default function AdminCarnetsSpace({ space }: { space: AdminSpace }) {
   const [editing, setEditing] = useState<Carnet | null>(null)
   const [creating, setCreating] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [confirming, setConfirming] = useState<Carnet | null>(null)
+  const [notice, setNotice] = useState<{ title: string; message?: string; tone: NoticeTone } | null>(null)
+  const formRef = useRef<HTMLDivElement>(null)
 
   async function load() {
     setLoading(true)
@@ -75,9 +80,20 @@ export default function AdminCarnetsSpace({ space }: { space: AdminSpace }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [space])
 
+  // Défile doucement vers le formulaire lors d'une édition / création.
+  useEffect(() => {
+    if ((creating || editing) && formRef.current) {
+      formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [creating, editing])
+
   function startCreate() {
     if (space === 'star' && items.length >= 3) {
-      alert('Il ne peut y avoir que 3 cartes Stars maximum. Dépubliez-en une avant d\'en créer une nouvelle.')
+      setNotice({
+        title: 'Limite atteinte',
+        message: "Il ne peut y avoir que 3 cartes Stars maximum. Dépubliez-en une avant d'en créer une nouvelle.",
+        tone: 'info',
+      })
       return
     }
     setEditing(null)
@@ -92,26 +108,45 @@ export default function AdminCarnetsSpace({ space }: { space: AdminSpace }) {
       : await supabase.from('carnets').update(payload).eq('id', editing?.id)
 
     setSaving(false)
-    if (error) return alert('Erreur : ' + error.message)
-    alert(isNew ? 'Carnet créé ✅' : 'Carnet enregistré ✅')
+    if (error) {
+      setNotice({ title: 'Erreur', message: error.message, tone: 'error' })
+      return
+    }
+    setNotice({
+      title: 'Carnet enregistré',
+      message: isNew ? 'Le carnet a été créé.' : 'Le carnet a été enregistré.',
+      tone: 'success',
+    })
     setEditing(null)
     setCreating(false)
     load()
   }
 
-  async function remove(c: Carnet) {
-    if (!confirm(`Supprimer définitivement "${c.titre}" ?`)) return
+  function remove(c: Carnet) {
+    setConfirming(c)
+  }
+
+  async function doRemove() {
+    if (!confirming) return
     const supabase = createClient()
-    const { error } = await supabase.from('carnets').delete().eq('id', c.id)
-    if (error) return alert('Erreur : ' + error.message)
-    alert('Carnet supprimé ✅')
+    const { error } = await supabase.from('carnets').delete().eq('id', confirming.id)
+    if (error) {
+      setNotice({ title: 'Erreur', message: error.message, tone: 'error' })
+      setConfirming(null)
+      return
+    }
+    setNotice({ title: 'Carnet supprimé', message: `« ${confirming.titre} » a été supprimé.`, tone: 'success' })
+    setConfirming(null)
     load()
   }
 
   async function toggleStar(c: Carnet) {
     const supabase = createClient()
     const { error } = await supabase.from('carnets').update({ is_star: !c.is_star }).eq('id', c.id)
-    if (error) return alert('Erreur : ' + error.message)
+    if (error) {
+      setNotice({ title: 'Erreur', message: error.message, tone: 'error' })
+      return
+    }
     load()
   }
 
@@ -135,16 +170,18 @@ export default function AdminCarnetsSpace({ space }: { space: AdminSpace }) {
       </div>
 
       {(creating || editing) && (
-        <CarnetForm
-          space={space}
-          initial={editing}
-          saving={saving}
-          onSave={(payload) => save(payload, creating)}
-          onCancel={() => {
-            setEditing(null)
-            setCreating(false)
-          }}
-        />
+        <div ref={formRef}>
+          <CarnetForm
+            space={space}
+            initial={editing}
+            saving={saving}
+            onSave={(payload) => save(payload, creating)}
+            onCancel={() => {
+              setEditing(null)
+              setCreating(false)
+            }}
+          />
+        </div>
       )}
 
       <CarnetList
@@ -155,6 +192,24 @@ export default function AdminCarnetsSpace({ space }: { space: AdminSpace }) {
         }}
         onDelete={remove}
         onToggleStar={space === 'star' ? toggleStar : undefined}
+      />
+
+      <ConfirmDialog
+        open={!!confirming}
+        title="Supprimer ce carnet ?"
+        message={confirming ? `Le carnet « ${confirming.titre} » sera définitivement supprimé.` : undefined}
+        confirmLabel="Supprimer"
+        danger
+        onConfirm={doRemove}
+        onCancel={() => setConfirming(null)}
+      />
+
+      <NoticeModal
+        open={!!notice}
+        title={notice?.title || ''}
+        message={notice?.message}
+        tone={notice?.tone || 'info'}
+        onClose={() => setNotice(null)}
       />
     </div>
   )
