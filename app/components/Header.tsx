@@ -42,6 +42,12 @@ export default function Header() {
               {t('tagline')}
             </p>
           </div>
+          {/* Mobile-only tagline: visible from 360px on mobile, hidden below 360px and on desktop */}
+          <div className="hidden [@media(min-width:360px)]:block [@media(min-width:640px)]:hidden whitespace-nowrap items-center gap-1">
+            <p className="text-[9px] uppercase tracking-widest text-amber-400/60 whitespace-nowrap">
+              {t('mobile_tagline')}
+            </p>
+          </div>
         </Link>
 
         {/* NAV DESKTOP */}
@@ -76,7 +82,9 @@ export default function Header() {
           <div className="hidden sm:block">
             <CurrencySwitch />
           </div>
-          <LocaleSwitch />
+          <div className="hidden sm:block">
+            <LocaleSwitch />
+          </div>
 
           {/* BOUTON CIRCULAIRE — sceau / médaillon Vint'ART (univers produits) */}
           <div className="relative">
@@ -119,6 +127,13 @@ export default function Header() {
                       </Link>
                     )
                   })}
+                  <p className="px-3 pt-2 pb-1 text-[9px] uppercase tracking-[0.2em] text-amber-400/70 font-bold border-t border-white/5 mt-1">
+                    {t('menu_parametres')}
+                  </p>
+                  <div className="flex flex-col items-start gap-1 px-2 py-1">
+                    <LocaleSwitch />
+                    <CurrencySwitch />
+                  </div>
                 </nav>
               </>
             )}

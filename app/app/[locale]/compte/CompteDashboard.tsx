@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js'
 import { useLocale, useTranslations } from 'next-intl'
 import { useCurrency } from '@/lib/currency/CurrencyContext'
+import NoticeModal from '@/components/admin/NoticeModal'
 import {
   Package,
   MessageSquare,
@@ -69,6 +70,13 @@ export default function CompteDashboard({
   const [temoignageAvatar, setTemoignageAvatar] = useState<string | null>(null)
   const [temoignageUploading, setTemoignageUploading] = useState(false)
   const [temoignageSubmitting, setTemoignageSubmitting] = useState(false)
+
+  // NoticeModal (remplace les alert() natifs) pour les erreurs / succès témoignage.
+  const [notice, setNotice] = useState<{
+    open: boolean
+    title: string
+    tone: 'info' | 'error' | 'success'
+  }>({ open: false, title: '', tone: 'info' })
 
   const currentStep =
     order.statut === 'Livré'
@@ -203,7 +211,7 @@ export default function CompteDashboard({
       .from('avatars')
       .upload(fileName, file, { cacheControl: '3600', upsert: false })
     if (error) {
-      alert(t('temoignage_error'))
+      setNotice({ open: true, title: t('temoignage_error'), tone: 'error' })
       setTemoignageUploading(false)
       return
     }
@@ -224,13 +232,13 @@ export default function CompteDashboard({
     })
     setTemoignageSubmitting(false)
     if (error) {
-      alert(t('temoignage_error'))
+      setNotice({ open: true, title: t('temoignage_error'), tone: 'error' })
       return
     }
     setTemoignageOpen(false)
     setTemoignageText('')
     setTemoignageAvatar(null)
-    alert(t('temoignage_success'))
+    setNotice({ open: true, title: t('temoignage_success'), tone: 'success' })
   }
 
   return (
@@ -477,6 +485,16 @@ export default function CompteDashboard({
             </button>
           </div>
         </div>
+      )}
+      {notice.open && (
+        <NoticeModal
+          open={notice.open}
+          title={notice.title}
+          tone={notice.tone}
+          onClose={() =>
+            setNotice({ open: false, title: '', tone: 'info' })
+          }
+        />
       )}
     </div>
   )
